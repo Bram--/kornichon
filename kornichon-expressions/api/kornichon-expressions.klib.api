@@ -1,0 +1,179 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <org.audux.kornichon:kornichon-expressions>
+final enum class org.audux.kornichon.expressions.gherkin/StepKeyword : kotlin/Enum<org.audux.kornichon.expressions.gherkin/StepKeyword> { // org.audux.kornichon.expressions.gherkin/StepKeyword|null[0]
+    enum entry AND // org.audux.kornichon.expressions.gherkin/StepKeyword.AND|null[0]
+    enum entry GIVEN // org.audux.kornichon.expressions.gherkin/StepKeyword.GIVEN|null[0]
+    enum entry THEN // org.audux.kornichon.expressions.gherkin/StepKeyword.THEN|null[0]
+    enum entry WHEN // org.audux.kornichon.expressions.gherkin/StepKeyword.WHEN|null[0]
+
+    final val entries // org.audux.kornichon.expressions.gherkin/StepKeyword.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.audux.kornichon.expressions.gherkin/StepKeyword> // org.audux.kornichon.expressions.gherkin/StepKeyword.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.audux.kornichon.expressions.gherkin/StepKeyword // org.audux.kornichon.expressions.gherkin/StepKeyword.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.audux.kornichon.expressions.gherkin/StepKeyword> // org.audux.kornichon.expressions.gherkin/StepKeyword.values|values#static(){}[0]
+}
+
+final class <#A: kotlin/Any?> org.audux.kornichon.expressions/ParameterType { // org.audux.kornichon.expressions/ParameterType|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Function1<kotlin/String, #A>) // org.audux.kornichon.expressions/ParameterType.<init>|<init>(kotlin.String;kotlin.String;kotlin.Function1<kotlin.String,1:0>){}[0]
+
+    final val name // org.audux.kornichon.expressions/ParameterType.name|{}name[0]
+        final fun <get-name>(): kotlin/String // org.audux.kornichon.expressions/ParameterType.name.<get-name>|<get-name>(){}[0]
+    final val regexp // org.audux.kornichon.expressions/ParameterType.regexp|{}regexp[0]
+        final fun <get-regexp>(): kotlin/String // org.audux.kornichon.expressions/ParameterType.regexp.<get-regexp>|<get-regexp>(){}[0]
+    final val transformer // org.audux.kornichon.expressions/ParameterType.transformer|{}transformer[0]
+        final fun <get-transformer>(): kotlin/Function1<kotlin/String, #A> // org.audux.kornichon.expressions/ParameterType.transformer.<get-transformer>|<get-transformer>(){}[0]
+
+    final fun toString(): kotlin/String // org.audux.kornichon.expressions/ParameterType.toString|toString(){}[0]
+}
+
+final class org.audux.kornichon.expressions.gherkin/Feature { // org.audux.kornichon.expressions.gherkin/Feature|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Scenario> = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/ScenarioOutline> = ...) // org.audux.kornichon.expressions.gherkin/Feature.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Scenario>;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.ScenarioOutline>){}[0]
+
+    final val background // org.audux.kornichon.expressions.gherkin/Feature.background|{}background[0]
+        final fun <get-background>(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> // org.audux.kornichon.expressions.gherkin/Feature.background.<get-background>|<get-background>(){}[0]
+    final val description // org.audux.kornichon.expressions.gherkin/Feature.description|{}description[0]
+        final fun <get-description>(): kotlin/String // org.audux.kornichon.expressions.gherkin/Feature.description.<get-description>|<get-description>(){}[0]
+    final val name // org.audux.kornichon.expressions.gherkin/Feature.name|{}name[0]
+        final fun <get-name>(): kotlin/String // org.audux.kornichon.expressions.gherkin/Feature.name.<get-name>|<get-name>(){}[0]
+    final val outlines // org.audux.kornichon.expressions.gherkin/Feature.outlines|{}outlines[0]
+        final fun <get-outlines>(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/ScenarioOutline> // org.audux.kornichon.expressions.gherkin/Feature.outlines.<get-outlines>|<get-outlines>(){}[0]
+    final val scenarios // org.audux.kornichon.expressions.gherkin/Feature.scenarios|{}scenarios[0]
+        final fun <get-scenarios>(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Scenario> // org.audux.kornichon.expressions.gherkin/Feature.scenarios.<get-scenarios>|<get-scenarios>(){}[0]
+    final val tags // org.audux.kornichon.expressions.gherkin/Feature.tags|{}tags[0]
+        final fun <get-tags>(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/Feature.tags.<get-tags>|<get-tags>(){}[0]
+
+    final fun component1(): kotlin/String // org.audux.kornichon.expressions.gherkin/Feature.component1|component1(){}[0]
+    final fun component2(): kotlin/String // org.audux.kornichon.expressions.gherkin/Feature.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/Feature.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> // org.audux.kornichon.expressions.gherkin/Feature.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Scenario> // org.audux.kornichon.expressions.gherkin/Feature.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/ScenarioOutline> // org.audux.kornichon.expressions.gherkin/Feature.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Scenario> = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/ScenarioOutline> = ...): org.audux.kornichon.expressions.gherkin/Feature // org.audux.kornichon.expressions.gherkin/Feature.copy|copy(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Scenario>;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.ScenarioOutline>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon.expressions.gherkin/Feature.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Feature.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon.expressions.gherkin/Feature.toString|toString(){}[0]
+}
+
+final class org.audux.kornichon.expressions.gherkin/GherkinParseException : kotlin/IllegalArgumentException { // org.audux.kornichon.expressions.gherkin/GherkinParseException|null[0]
+    constructor <init>(kotlin/String) // org.audux.kornichon.expressions.gherkin/GherkinParseException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class org.audux.kornichon.expressions.gherkin/Scenario { // org.audux.kornichon.expressions.gherkin/Scenario|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step>, kotlin.collections/List<kotlin/String> = ..., kotlin/Int = ...) // org.audux.kornichon.expressions.gherkin/Scenario.<init>|<init>(kotlin.String;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>;kotlin.collections.List<kotlin.String>;kotlin.Int){}[0]
+
+    final val line // org.audux.kornichon.expressions.gherkin/Scenario.line|{}line[0]
+        final fun <get-line>(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Scenario.line.<get-line>|<get-line>(){}[0]
+    final val name // org.audux.kornichon.expressions.gherkin/Scenario.name|{}name[0]
+        final fun <get-name>(): kotlin/String // org.audux.kornichon.expressions.gherkin/Scenario.name.<get-name>|<get-name>(){}[0]
+    final val steps // org.audux.kornichon.expressions.gherkin/Scenario.steps|{}steps[0]
+        final fun <get-steps>(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> // org.audux.kornichon.expressions.gherkin/Scenario.steps.<get-steps>|<get-steps>(){}[0]
+    final val tags // org.audux.kornichon.expressions.gherkin/Scenario.tags|{}tags[0]
+        final fun <get-tags>(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/Scenario.tags.<get-tags>|<get-tags>(){}[0]
+
+    final fun component1(): kotlin/String // org.audux.kornichon.expressions.gherkin/Scenario.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> // org.audux.kornichon.expressions.gherkin/Scenario.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/Scenario.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Scenario.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Int = ...): org.audux.kornichon.expressions.gherkin/Scenario // org.audux.kornichon.expressions.gherkin/Scenario.copy|copy(kotlin.String;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>;kotlin.collections.List<kotlin.String>;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon.expressions.gherkin/Scenario.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Scenario.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon.expressions.gherkin/Scenario.toString|toString(){}[0]
+}
+
+final class org.audux.kornichon.expressions.gherkin/ScenarioOutline { // org.audux.kornichon.expressions.gherkin/ScenarioOutline|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step>, kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin.collections/List<kotlin/String>>, kotlin.collections/List<kotlin/String> = ..., kotlin/Int = ...) // org.audux.kornichon.expressions.gherkin/ScenarioOutline.<init>|<init>(kotlin.String;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.collections.List<kotlin.String>>;kotlin.collections.List<kotlin.String>;kotlin.Int){}[0]
+
+    final val exampleHeaders // org.audux.kornichon.expressions.gherkin/ScenarioOutline.exampleHeaders|{}exampleHeaders[0]
+        final fun <get-exampleHeaders>(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.exampleHeaders.<get-exampleHeaders>|<get-exampleHeaders>(){}[0]
+    final val examples // org.audux.kornichon.expressions.gherkin/ScenarioOutline.examples|{}examples[0]
+        final fun <get-examples>(): kotlin.collections/List<kotlin.collections/List<kotlin/String>> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.examples.<get-examples>|<get-examples>(){}[0]
+    final val line // org.audux.kornichon.expressions.gherkin/ScenarioOutline.line|{}line[0]
+        final fun <get-line>(): kotlin/Int // org.audux.kornichon.expressions.gherkin/ScenarioOutline.line.<get-line>|<get-line>(){}[0]
+    final val name // org.audux.kornichon.expressions.gherkin/ScenarioOutline.name|{}name[0]
+        final fun <get-name>(): kotlin/String // org.audux.kornichon.expressions.gherkin/ScenarioOutline.name.<get-name>|<get-name>(){}[0]
+    final val steps // org.audux.kornichon.expressions.gherkin/ScenarioOutline.steps|{}steps[0]
+        final fun <get-steps>(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.steps.<get-steps>|<get-steps>(){}[0]
+    final val tags // org.audux.kornichon.expressions.gherkin/ScenarioOutline.tags|{}tags[0]
+        final fun <get-tags>(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.tags.<get-tags>|<get-tags>(){}[0]
+
+    final fun component1(): kotlin/String // org.audux.kornichon.expressions.gherkin/ScenarioOutline.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<kotlin.collections/List<kotlin/String>> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/List<kotlin/String> // org.audux.kornichon.expressions.gherkin/ScenarioOutline.component5|component5(){}[0]
+    final fun component6(): kotlin/Int // org.audux.kornichon.expressions.gherkin/ScenarioOutline.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin.collections/List<kotlin/String>> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Int = ...): org.audux.kornichon.expressions.gherkin/ScenarioOutline // org.audux.kornichon.expressions.gherkin/ScenarioOutline.copy|copy(kotlin.String;kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.collections.List<kotlin.String>>;kotlin.collections.List<kotlin.String>;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon.expressions.gherkin/ScenarioOutline.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.audux.kornichon.expressions.gherkin/ScenarioOutline.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon.expressions.gherkin/ScenarioOutline.toString|toString(){}[0]
+}
+
+final class org.audux.kornichon.expressions.gherkin/Step { // org.audux.kornichon.expressions.gherkin/Step|null[0]
+    constructor <init>(org.audux.kornichon.expressions.gherkin/StepKeyword, kotlin/String, kotlin/Int) // org.audux.kornichon.expressions.gherkin/Step.<init>|<init>(org.audux.kornichon.expressions.gherkin.StepKeyword;kotlin.String;kotlin.Int){}[0]
+
+    final val keyword // org.audux.kornichon.expressions.gherkin/Step.keyword|{}keyword[0]
+        final fun <get-keyword>(): org.audux.kornichon.expressions.gherkin/StepKeyword // org.audux.kornichon.expressions.gherkin/Step.keyword.<get-keyword>|<get-keyword>(){}[0]
+    final val line // org.audux.kornichon.expressions.gherkin/Step.line|{}line[0]
+        final fun <get-line>(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Step.line.<get-line>|<get-line>(){}[0]
+    final val text // org.audux.kornichon.expressions.gherkin/Step.text|{}text[0]
+        final fun <get-text>(): kotlin/String // org.audux.kornichon.expressions.gherkin/Step.text.<get-text>|<get-text>(){}[0]
+
+    final fun component1(): org.audux.kornichon.expressions.gherkin/StepKeyword // org.audux.kornichon.expressions.gherkin/Step.component1|component1(){}[0]
+    final fun component2(): kotlin/String // org.audux.kornichon.expressions.gherkin/Step.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Step.component3|component3(){}[0]
+    final fun copy(org.audux.kornichon.expressions.gherkin/StepKeyword = ..., kotlin/String = ..., kotlin/Int = ...): org.audux.kornichon.expressions.gherkin/Step // org.audux.kornichon.expressions.gherkin/Step.copy|copy(org.audux.kornichon.expressions.gherkin.StepKeyword;kotlin.String;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon.expressions.gherkin/Step.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.audux.kornichon.expressions.gherkin/Step.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon.expressions.gherkin/Step.toString|toString(){}[0]
+}
+
+final class org.audux.kornichon.expressions/CompiledExpression { // org.audux.kornichon.expressions/CompiledExpression|null[0]
+    final val parameterTypes // org.audux.kornichon.expressions/CompiledExpression.parameterTypes|{}parameterTypes[0]
+        final fun <get-parameterTypes>(): kotlin.collections/List<org.audux.kornichon.expressions/ParameterType<*>> // org.audux.kornichon.expressions/CompiledExpression.parameterTypes.<get-parameterTypes>|<get-parameterTypes>(){}[0]
+    final val regexp // org.audux.kornichon.expressions/CompiledExpression.regexp|{}regexp[0]
+        final fun <get-regexp>(): kotlin/String // org.audux.kornichon.expressions/CompiledExpression.regexp.<get-regexp>|<get-regexp>(){}[0]
+    final val source // org.audux.kornichon.expressions/CompiledExpression.source|{}source[0]
+        final fun <get-source>(): kotlin/String // org.audux.kornichon.expressions/CompiledExpression.source.<get-source>|<get-source>(){}[0]
+
+    final fun match(kotlin/String): kotlin.collections/List<kotlin/Any?>? // org.audux.kornichon.expressions/CompiledExpression.match|match(kotlin.String){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon.expressions/CompiledExpression.toString|toString(){}[0]
+}
+
+final class org.audux.kornichon.expressions/ExpressionException : kotlin/IllegalArgumentException { // org.audux.kornichon.expressions/ExpressionException|null[0]
+    constructor <init>(kotlin/String) // org.audux.kornichon.expressions/ExpressionException.<init>|<init>(kotlin.String){}[0]
+}
+
+final object org.audux.kornichon.expressions.gherkin/GherkinParser { // org.audux.kornichon.expressions.gherkin/GherkinParser|null[0]
+    final fun parse(kotlin/String): org.audux.kornichon.expressions.gherkin/Feature // org.audux.kornichon.expressions.gherkin/GherkinParser.parse|parse(kotlin.String){}[0]
+}
+
+final object org.audux.kornichon.expressions/BuiltInParameterTypes { // org.audux.kornichon.expressions/BuiltInParameterTypes|null[0]
+    final val all // org.audux.kornichon.expressions/BuiltInParameterTypes.all|{}all[0]
+        final fun <get-all>(): kotlin.collections/Map<kotlin/String, org.audux.kornichon.expressions/ParameterType<*>> // org.audux.kornichon.expressions/BuiltInParameterTypes.all.<get-all>|<get-all>(){}[0]
+    final val float // org.audux.kornichon.expressions/BuiltInParameterTypes.float|{}float[0]
+        final fun <get-float>(): org.audux.kornichon.expressions/ParameterType<kotlin/Double> // org.audux.kornichon.expressions/BuiltInParameterTypes.float.<get-float>|<get-float>(){}[0]
+    final val int // org.audux.kornichon.expressions/BuiltInParameterTypes.int|{}int[0]
+        final fun <get-int>(): org.audux.kornichon.expressions/ParameterType<kotlin/Int> // org.audux.kornichon.expressions/BuiltInParameterTypes.int.<get-int>|<get-int>(){}[0]
+    final val string // org.audux.kornichon.expressions/BuiltInParameterTypes.string|{}string[0]
+        final fun <get-string>(): org.audux.kornichon.expressions/ParameterType<kotlin/String> // org.audux.kornichon.expressions/BuiltInParameterTypes.string.<get-string>|<get-string>(){}[0]
+    final val word // org.audux.kornichon.expressions/BuiltInParameterTypes.word|{}word[0]
+        final fun <get-word>(): org.audux.kornichon.expressions/ParameterType<kotlin/String> // org.audux.kornichon.expressions/BuiltInParameterTypes.word.<get-word>|<get-word>(){}[0]
+}
+
+final object org.audux.kornichon.expressions/ExpressionCompiler { // org.audux.kornichon.expressions/ExpressionCompiler|null[0]
+    final fun compile(kotlin/String, kotlin.collections/Map<kotlin/String, org.audux.kornichon.expressions/ParameterType<*>?> = ...): org.audux.kornichon.expressions/CompiledExpression // org.audux.kornichon.expressions/ExpressionCompiler.compile|compile(kotlin.String;kotlin.collections.Map<kotlin.String,org.audux.kornichon.expressions.ParameterType<*>?>){}[0]
+}
+
+final object org.audux.kornichon.expressions/SnippetGenerator { // org.audux.kornichon.expressions/SnippetGenerator|null[0]
+    final fun generate(kotlin.collections/List<org.audux.kornichon.expressions.gherkin/Step>): kotlin/String // org.audux.kornichon.expressions/SnippetGenerator.generate|generate(kotlin.collections.List<org.audux.kornichon.expressions.gherkin.Step>){}[0]
+}
+
+final object org.audux.kornichon.expressions/TestNameSanitiser { // org.audux.kornichon.expressions/TestNameSanitiser|null[0]
+    final fun sanitise(kotlin/String): kotlin/String // org.audux.kornichon.expressions/TestNameSanitiser.sanitise|sanitise(kotlin.String){}[0]
+}

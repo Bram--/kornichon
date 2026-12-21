@@ -1,0 +1,29 @@
+package org.audux.kornichon.samples.login
+
+import org.audux.kornichon.expressions.gherkin.GherkinParser
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Pure-logic tests for the sample that run on every target, including the Android host.
+ * The UI-driving test lives in [LoginFeatureTest] and runs on iOS, wasmJs and devices.
+ */
+class LoginFeatureParsingTest {
+    @Test
+    fun parsesTheLoginFeature() {
+        val feature = GherkinParser.parse(LOGIN_FEATURE)
+        assertEquals("Signing in", feature.name)
+        assertEquals(1, feature.background.size)
+        assertEquals(2, feature.scenarios.size)
+        assertEquals(1, feature.outlines.size)
+        assertEquals(2, feature.outlines.single().examples.size)
+    }
+
+    @Test
+    fun resolvesKnownUsers() {
+        assertEquals("Alice", Fixtures.user("Alice"))
+        assertEquals("wonderland", Fixtures.passwordFor("Alice"))
+        assertTrue(Fixtures.user("Mallory") == null)
+    }
+}

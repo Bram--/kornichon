@@ -1,0 +1,75 @@
+# ─── Gradle ────────────────────────────────────────────────────────────────
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+# Included build (build-logic) has its own .gradle/ and build/, covered above.
+
+# Kotlin 2.x per-project data (daemon session files, error logs)
+.kotlin/
+
+# Machine-specific SDK paths. Use ANDROID_HOME or create locally.
+local.properties
+
+# ─── Kotlin/JS & Wasm ──────────────────────────────────────────────────────
+# DO NOT ignore kotlin-js-store/: it contains the Yarn lock file(s) used by
+# wasmJs browser tests. It must be committed for reproducible builds.
+node_modules/
+
+# ─── Android ───────────────────────────────────────────────────────────────
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ─── Apple / Xcode (sample iOS host app, Kotlin/Native) ─────────────────────
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+Pods/
+.swiftpm/
+.build/
+
+# ─── IntelliJ IDEA / Android Studio / Fleet ────────────────────────────────
+# Keep shared code style and inspection profiles; ignore everything else.
+.idea/*
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+!.idea/icon.svg
+*.iml
+*.ipr
+*.iws
+out/
+.fleet/
+
+# ─── VS Code ───────────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+
+# ─── Secrets & signing: never commit ───────────────────────────────────────
+*.gpg
+*.asc
+*.kbx
+secring.*
+*.keystore
+*.jks
+# Local credential overrides; use ~/.gradle/gradle.properties instead
+gradle-local.properties
+.env
+.env.*
+
+# ─── OS ────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ─── Misc ──────────────────────────────────────────────────────────────────
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*

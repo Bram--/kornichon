@@ -1,0 +1,41 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <org.audux.kornichon:kornichon-compose>
+final class org.audux.kornichon.compose/ComposeScenarioRunner { // org.audux.kornichon.compose/ComposeScenarioRunner|null[0]
+    constructor <init>(org.audux.kornichon/StepRegistry<org.audux.kornichon.compose/ComposeWorld>) // org.audux.kornichon.compose/ComposeScenarioRunner.<init>|<init>(org.audux.kornichon.StepRegistry<org.audux.kornichon.compose.ComposeWorld>){}[0]
+
+    final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ...): kotlin.collections/List<org.audux.kornichon/ScenarioResult> // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter){}[0]
+}
+
+final class org.audux.kornichon.compose/ComposeStepsScope { // org.audux.kornichon.compose/ComposeStepsScope|null[0]
+    final fun <#A1: kotlin/Any?> And(kotlin/String, kotlin/Function2<org.audux.kornichon.compose/ComposeWorld, #A1, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.And|And(kotlin.String;kotlin.Function2<org.audux.kornichon.compose.ComposeWorld,0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> Given(kotlin/String, kotlin/Function2<org.audux.kornichon.compose/ComposeWorld, #A1, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.Given|Given(kotlin.String;kotlin.Function2<org.audux.kornichon.compose.ComposeWorld,0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> Then(kotlin/String, kotlin/Function2<org.audux.kornichon.compose/ComposeWorld, #A1, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.Then|Then(kotlin.String;kotlin.Function2<org.audux.kornichon.compose.ComposeWorld,0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> When(kotlin/String, kotlin/Function2<org.audux.kornichon.compose/ComposeWorld, #A1, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.When|When(kotlin.String;kotlin.Function2<org.audux.kornichon.compose.ComposeWorld,0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun And(kotlin/String, kotlin/Function1<org.audux.kornichon.compose/ComposeWorld, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.And|And(kotlin.String;kotlin.Function1<org.audux.kornichon.compose.ComposeWorld,kotlin.Unit>){}[0]
+    final fun Given(kotlin/String, kotlin/Function1<org.audux.kornichon.compose/ComposeWorld, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.Given|Given(kotlin.String;kotlin.Function1<org.audux.kornichon.compose.ComposeWorld,kotlin.Unit>){}[0]
+    final fun Then(kotlin/String, kotlin/Function1<org.audux.kornichon.compose/ComposeWorld, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.Then|Then(kotlin.String;kotlin.Function1<org.audux.kornichon.compose.ComposeWorld,kotlin.Unit>){}[0]
+    final fun When(kotlin/String, kotlin/Function1<org.audux.kornichon.compose/ComposeWorld, kotlin/Unit>) // org.audux.kornichon.compose/ComposeStepsScope.When|When(kotlin.String;kotlin.Function1<org.audux.kornichon.compose.ComposeWorld,kotlin.Unit>){}[0]
+    final fun parameterType(kotlin/String, kotlin/String, kotlin/Function1<kotlin/String, kotlin/Any?>) // org.audux.kornichon.compose/ComposeStepsScope.parameterType|parameterType(kotlin.String;kotlin.String;kotlin.Function1<kotlin.String,kotlin.Any?>){}[0]
+}
+
+final class org.audux.kornichon.compose/ComposeWorld { // org.audux.kornichon.compose/ComposeWorld|null[0]
+    constructor <init>() // org.audux.kornichon.compose/ComposeWorld.<init>|<init>(){}[0]
+
+    final val composeTest // org.audux.kornichon.compose/ComposeWorld.composeTest|{}composeTest[0]
+        final fun <get-composeTest>(): androidx.compose.ui.test/ComposeUiTest // org.audux.kornichon.compose/ComposeWorld.composeTest.<get-composeTest>|<get-composeTest>(){}[0]
+}
+
+final val org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop|#static{}org_audux_kornichon_compose_ComposeScenarioRunner$stableprop[0]
+final val org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop|#static{}org_audux_kornichon_compose_ComposeStepsScope$stableprop[0]
+final val org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop|#static{}org_audux_kornichon_compose_ComposeWorld$stableprop[0]
+
+final fun org.audux.kornichon.compose/composeSteps(kotlin/Function1<org.audux.kornichon.compose/ComposeStepsScope, kotlin/Unit>): org.audux.kornichon/StepRegistry<org.audux.kornichon.compose/ComposeWorld> // org.audux.kornichon.compose/composeSteps|composeSteps(kotlin.Function1<org.audux.kornichon.compose.ComposeStepsScope,kotlin.Unit>){}[0]
+final fun org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop_getter|org_audux_kornichon_compose_ComposeScenarioRunner$stableprop_getter(){}[0]
+final fun org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop_getter|org_audux_kornichon_compose_ComposeStepsScope$stableprop_getter(){}[0]
+final fun org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop_getter|org_audux_kornichon_compose_ComposeWorld$stableprop_getter(){}[0]

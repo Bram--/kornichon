@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.bat  text eol=crlf
+*.jar  binary
+*.png  binary
+*.jpg  binary
+*.ico  binary
+
+# Keep ABI dumps and lock files stable across platforms
+*.api        text eol=lf
+*.klib.api   text eol=lf
+yarn.lock    text eol=lf

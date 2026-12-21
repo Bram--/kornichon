@@ -1,0 +1,41 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    name: Publish to Maven Central
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Publish all modules to the Central Portal
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: ./gradlew publishToMavenCentral
+      - name: Verify every expected variant was published
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+          BASE="$HOME/.m2/repository/org/audux/kornichon"
+          for module in kornichon-expressions kornichon-core kornichon-compose; do
+            for variant in "" "-android" "-iosarm64" "-iossimulatorarm64" "-wasm-js"; do
+              test -f "$BASE/$module/$VERSION/$module-$VERSION$variant.module" \
+                || { echo "Missing $module$variant"; exit 1; }
+            done
+          done
+          for module in kornichon-expressions kornichon-core; do
+            test -f "$BASE/$module/$VERSION/$module-$VERSION-jvm.module" \
+              || { echo "Missing $module-jvm"; exit 1; }
+          done
