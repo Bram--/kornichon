@@ -1,0 +1,48 @@
+<!-- IntelliJ Platform plugin descriptor for the Kornichon Gherkin support. -->
+<idea-plugin>
+    <!-- The plugin ID must not contain the word "intellij" (rejected by the Plugin Verifier). -->
+    <id>org.audux.kornichon.ide</id>
+    <name>Kornichon</name>
+    <vendor>Audux Ltd.</vendor>
+    <!-- The version is injected by `patchPluginXml` from the `pluginVersion` property. -->
+    <version>0.1.0</version>
+
+    <description><![CDATA[
+        Gherkin support for Kornichon feature files: syntax highlighting for
+        <code>.feature</code> files and navigation from a step to its declaration in a
+        <code>steps { }</code> block.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType
+            name="Kornichon Feature"
+            implementationClass="org.audux.kornichon.intellij.KornichonFileType"
+            fieldName="INSTANCE"
+            language="Kornichon"
+            extensions="feature"/>
+
+        <lang.parserDefinition
+            language="Kornichon"
+            implementationClass="org.audux.kornichon.intellij.parser.KornichonParserDefinition"/>
+
+        <annotator
+            language="Kornichon"
+            implementationClass="org.audux.kornichon.intellij.highlight.KornichonAnnotator"/>
+
+        <colorSettingsPage
+            implementation="org.audux.kornichon.intellij.highlight.KornichonColorSettingsPage"/>
+
+        <psi.referenceContributor
+            language="Kornichon"
+            implementation="org.audux.kornichon.intellij.reference.StepReferenceContributor"/>
+
+        <fileBasedIndex
+            implementation="org.audux.kornichon.intellij.index.StepDeclarationIndex"/>
+
+        <codeInsight.lineMarkerProvider
+            language="Kornichon"
+            implementationClass="org.audux.kornichon.intellij.lookup.StepDeclarationLineMarkerProvider"/>
+    </extensions>
+</idea-plugin>

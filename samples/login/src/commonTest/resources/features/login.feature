@@ -1,10 +1,3 @@
-package org.audux.kornichon.samples.login
-
-/**
- * The sample feature, embedded as a Kotlin string for now. A feature-embedding Gradle plugin
- * comes later.
- */
-public const val LOGIN_FEATURE: String = """
 @login
 Feature: Signing in
 
@@ -35,4 +28,3 @@ Feature: Signing in
       | email | password   | greeting        |
       | Alice | wonderland | Welcome, Alice  |
       | Bob   | builder    | Welcome, Bob    |
-"""

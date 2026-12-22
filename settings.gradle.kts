@@ -1,23 +1,46 @@
+import org.jetbrains.intellij.platform.gradle.extensions.intellijPlatform
+
 pluginManagement {
-    val foojayVersion = file("gradle/libs.versions.toml").readLines()
-        .first { it.trim().startsWith("foojay =") }
-        .substringAfter("=")
-        .trim()
-        .trim('"')
+    /**
+     * Reads a version from `gradle/libs.versions.toml` by key.
+     *
+     * The version catalog is not available in `pluginManagement`, so the file is parsed directly.
+     * The lookup fails with an actionable message if the key is missing, rather than an opaque
+     * `NoSuchElementException` from `first {}`.
+     */
+    fun catalogVersion(key: String): String {
+        val line = file("gradle/libs.versions.toml").readLines()
+            .firstOrNull { it.trim().startsWith("$key =") }
+            ?: error("Version '$key' not found in gradle/libs.versions.toml")
+        return line.substringAfter("=").trim().trim('"')
+    }
+
+    val foojayVersion = catalogVersion("foojay")
+    val intellijPlatformVersion = catalogVersion("intellijPlatform")
 
     includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()
         gradlePluginPortal()
+        // The IntelliJ Platform Gradle Plugin is published to JetBrains' repository, not the
+        // Gradle Plugin Portal.
+        maven("https://cache-redirector.jetbrains.com/intellij-platform-gradle-plugin")
     }
     plugins {
         id("org.gradle.toolchains.foojay-resolver-convention") version foojayVersion
+        // The IntelliJ Platform Gradle Plugin must be on the settings classpath so the
+        // `intellijPlatform { defaultRepositories() }` extension is available in the
+        // `dependencyResolutionManagement` block below.
+        id("org.jetbrains.intellij.platform.settings") version intellijPlatformVersion
     }
 }
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention")
+    // Applied (not just declared) so the `intellijPlatform` extension is available in the
+    // `dependencyResolutionManagement` block below.
+    id("org.jetbrains.intellij.platform.settings")
 }
 
 dependencyResolutionManagement {
@@ -27,6 +50,14 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // The IntelliJ Platform Gradle Plugin resolves the target IDE and its transitive
+        // dependencies from JetBrains' repositories, which use a non-standard layout. Because
+        // this build prefers settings repositories, they must be registered here rather than in
+        // the `kornichon-intellij` module. `defaultRepositories()` registers them with the
+        // correct metadata.
+        intellijPlatform {
+            defaultRepositories()
+        }
         // Node.js and Yarn distributions used by the Kotlin Node.js toolchain for wasmJs tests.
         ivy("https://nodejs.org/dist") {
             name = "Node Distributions at https://nodejs.org/dist"
@@ -60,4 +91,5 @@ rootProject.name = "kornichon"
 include(":kornichon-expressions")
 include(":kornichon-core")
 include(":kornichon-compose")
+include(":kornichon-intellij")
 include(":samples:login")

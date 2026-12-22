@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class LoginFeatureParsingTest {
     @Test
     fun parsesTheLoginFeature() {
-        val feature = GherkinParser.parse(LOGIN_FEATURE)
+        val feature = GherkinParser.parse(GeneratedFeatures.Login)
         assertEquals("Signing in", feature.name)
         assertEquals(1, feature.background.size)
         assertEquals(2, feature.scenarios.size)

@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.kotlin.compose.compiler.plugin)
     implementation(libs.vanniktech.maven.publish)
     implementation(libs.binary.compatibility.validator)
+    implementation(libs.intellij.platform.gradle.plugin)
 }
 
 gradlePlugin {
@@ -37,6 +38,10 @@ gradlePlugin {
         register("publishing") {
             id = "kornichon.publishing"
             implementationClass = "org.audux.kornichon.buildlogic.KornichonPublishingConventionPlugin"
+        }
+        register("intellijPlugin") {
+            id = "kornichon.intellij-plugin"
+            implementationClass = "org.audux.kornichon.buildlogic.KornichonIntellijPluginConventionPlugin"
         }
     }
 }

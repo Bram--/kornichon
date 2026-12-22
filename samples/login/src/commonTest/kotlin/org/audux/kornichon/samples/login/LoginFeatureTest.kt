@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class LoginFeatureTest : SampleComposeTestBase() {
     @Test
     fun runsTheLoginFeature() {
-        val feature = GherkinParser.parse(LOGIN_FEATURE)
+        val feature = GherkinParser.parse(GeneratedFeatures.Login)
         val runner = ComposeScenarioRunner(loginSteps)
         val results = runner.run(feature)
         // 2 scenarios + 2 outline examples.

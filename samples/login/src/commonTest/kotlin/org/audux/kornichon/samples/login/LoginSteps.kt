@@ -12,7 +12,7 @@ import org.audux.kornichon.compose.composeSteps
  *
  * The `{user}` parameter type is also user-defined: it resolves a name to a known user.
  */
-public val loginSteps = composeSteps {
+val loginSteps = composeSteps {
     parameterType("user", "[A-Z][a-z]+") { Fixtures.user(it) }
 
     Given("the login screen is shown") {

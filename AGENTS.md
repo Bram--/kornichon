@@ -47,10 +47,11 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 
 | Path | Purpose |
 |---|---|
-| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing` |
+| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin` |
 | `kornichon-expressions/` | `org.audux.kornichon.expressions`: Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
 | `kornichon-core/` | `org.audux.kornichon`: `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run |
 | `kornichon-compose/` | `org.audux.kornichon.compose`: runs scenarios inside `runComposeUiTest` |
+| `kornichon-intellij/` | `org.audux.kornichon.intellij`: JVM-only IntelliJ Platform plugin (syntax highlighting, step-declaration navigation, gutter icon, completion, unresolved-step warning). **Not published.** |
 | `samples/login/` | Example consumer with **user-defined** steps. Not published. |
 | `*/api/` | Committed ABI dumps. Don't hand-edit. |
 | `kotlin-js-store/` | Yarn lock file(s) for Wasm tests. Commit; don't delete. |
@@ -125,6 +126,27 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   The Compose UI tests in `kornichon-compose` and `samples/login` are therefore excluded from
   `testAndroidHostTest` and run on iOS, wasmJs and Android devices instead.
 - **Configuration cache is enabled.** Custom tasks must not access `project` at execution time.
+  The `kornichon-intellij` module opts out (the IntelliJ Platform Gradle Plugin's classpath is not
+  serializable); the rest of the build keeps it enabled.
+- **The IntelliJ Platform repositories must be registered in `settings.gradle.kts`.** This build
+  uses `RepositoriesMode.PREFER_SETTINGS`, so the `intellijPlatform { defaultRepositories() }`
+  call lives in `dependencyResolutionManagement.repositories`, not in the module. The
+  `org.jetbrains.intellij.platform.settings` plugin is applied in the settings `plugins {}` block
+  so the extension is available there. Declaring the JetBrains repos as plain Maven repositories
+  does not work: the target IDE coordinates do not follow the Maven group layout.
+- **`buildSearchableOptions` is disabled** for `kornichon-intellij` (it launches a headless IDE
+  and needs a display). The plugin has no settings UI, so there is nothing to index.
+- **The IntelliJ plugin does not depend on the Kotlin or Java PSI.** `StepDeclarationIndex` scans
+  source text with `StepExpressionScanner` instead, so the plugin only needs the base IntelliJ
+  Platform. Don't reintroduce `org.jetbrains.kotlin.idea`/`com.intellij.java` dependencies.
+- **The IntelliJ plugin ID must not contain the word "intellij"** (the Plugin Verifier rejects it).
+  It is `org.audux.kornichon.ide`. The `<version>` in `plugin.xml` is injected by
+  `patchPluginXml` from the `pluginVersion` property. `verifyPlugin` checks the built plugin
+  against the target IDE and must report `Compatible`.
+- **The sample's feature is a real `*.feature` file.** `samples/login` keeps its feature in
+  `src/commonTest/resources/features/login.feature` and a Gradle task embeds it as the generated
+  `GeneratedFeatures` constant, because KMP test resources are not readable on Native/Wasm. Edit
+  the `.feature` file, not the generated source.
 - **Parameter types are resolved after all glue is loaded.** Don't reintroduce order-dependent
   registration; the IDE plugin depends on that behaviour.
 - **Step expressions must be string literals** (no templates). The IDE plugin indexes them statically.
@@ -138,6 +160,11 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
 - **Compose UI tests need an `actual` per test target.** `ComposeTestBase` (and the sample's
   `SampleComposeTestBase`) have `actual`s in `androidHostTest` (Robolectric), `androidDeviceTest`,
   `iosTest` and `wasmJsTest`. Add a new `actual` when you add a target.
+- **Kotlin `languageVersion`/`apiVersion` are pinned to 2.3.** The IDE (Android Studio) bundles an
+  older Kotlin compiler than the one this build uses. Without the pin the IDE compiler reads the
+  newer stdlib and reports "Some Kotlin runtime libraries has an unsupported binary format", which
+  `allWarningsAsErrors` turns into a build failure. Raise the pin only when the IDE's bundled
+  Kotlin catches up, and only if a feature actually needs it.
 
 ## Commits and pull requests
 

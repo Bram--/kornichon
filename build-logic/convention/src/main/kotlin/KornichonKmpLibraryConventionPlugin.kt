@@ -9,6 +9,7 @@ import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 /**
  * Convention plugin `kornichon.kmp-library`.
@@ -79,6 +80,17 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                             }
                         }
                     }
+                }
+
+                // Pin the language and API versions to the oldest Kotlin the IDE toolchain
+                // supports. The IDE (Android Studio) bundles an older Kotlin compiler than the
+                // one this build uses; without a pin it reads the newer stdlib and reports
+                // "Some Kotlin runtime libraries has an unsupported binary format", which
+                // `allWarningsAsErrors` then turns into a build failure. The project uses no
+                // language features newer than this, so the pin is safe.
+                compilerOptions {
+                    languageVersion.set(KotlinVersion.KOTLIN_2_3)
+                    apiVersion.set(KotlinVersion.KOTLIN_2_3)
                 }
             }
 
