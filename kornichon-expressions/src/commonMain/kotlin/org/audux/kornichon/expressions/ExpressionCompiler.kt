@@ -1,14 +1,15 @@
 package org.audux.kornichon.expressions
 
 /**
- * A compiled step expression: a regular expression plus the ordered parameter types that
- * correspond to its capture groups.
+ * A compiled step expression: a regular expression plus the ordered parameter types that correspond
+ * to its capture groups.
  *
  * @property source the original expression text, e.g. `I have {int} items`.
  * @property regexp the compiled regular expression, anchored with `^` and `$`.
  * @property parameterTypes the parameter types in capture-group order.
  */
-public class CompiledExpression internal constructor(
+public class CompiledExpression
+internal constructor(
     public val source: String,
     public val regexp: String,
     public val parameterTypes: List<ParameterType<*>>,
@@ -51,8 +52,8 @@ public object ExpressionCompiler {
     /**
      * Compiles [expression] using [parameterTypes] (merged over the built-in types).
      *
-     * @throws ExpressionException if the expression is malformed or references an unknown
-     *   parameter type.
+     * @throws ExpressionException if the expression is malformed or references an unknown parameter
+     *   type.
      */
     public fun compile(
         expression: String,
@@ -72,19 +73,23 @@ public object ExpressionCompiler {
                         throw ExpressionException("Unclosed parameter in expression: '$expression'")
                     }
                     val token = expression.substring(index, end + 1)
-                    val match = Regex(PARAMETER_PATTERN).matchEntire(token)
-                        ?: throw ExpressionException("Malformed parameter '$token' in '$expression'")
+                    val match =
+                        Regex(PARAMETER_PATTERN).matchEntire(token)
+                            ?: throw ExpressionException(
+                                "Malformed parameter '$token' in '$expression'",
+                            )
                     val name = match.groupValues[1]
                     val inlineRegexp = match.groupValues[2]
-                    val type = if (inlineRegexp.isNotEmpty()) {
-                        ParameterType(name, inlineRegexp) { it }
-                    } else {
-                        resolved[name]
-                            ?: throw ExpressionException(
-                                "Unknown parameter type '{$name}' in expression '$expression'. " +
-                                    "Register it before compiling, or use {name:regexp}.",
-                            )
-                    }
+                    val type =
+                        if (inlineRegexp.isNotEmpty()) {
+                            ParameterType(name, inlineRegexp) { it }
+                        } else {
+                            resolved[name]
+                                ?: throw ExpressionException(
+                                    "Unknown parameter type '{$name}' in expression '$expression'. " +
+                                        "Register it before compiling, or use {name:regexp}.",
+                                )
+                        }
                     builder.append('(').append(type.regexp).append(')')
                     usedTypes += type
                     index = end + 1

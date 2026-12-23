@@ -20,7 +20,8 @@ public object KornichonTokenTypes {
     public val SCENARIO_KEYWORD: IElementType = KornichonTokenType("SCENARIO_KEYWORD")
 
     /** `Scenario Outline:` / `Scenario Template:` */
-    public val SCENARIO_OUTLINE_KEYWORD: IElementType = KornichonTokenType("SCENARIO_OUTLINE_KEYWORD")
+    public val SCENARIO_OUTLINE_KEYWORD: IElementType =
+        KornichonTokenType("SCENARIO_OUTLINE_KEYWORD")
 
     /** `Examples:` / `Scenarios:` */
     public val EXAMPLES_KEYWORD: IElementType = KornichonTokenType("EXAMPLES_KEYWORD")

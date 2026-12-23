@@ -3,32 +3,33 @@ package org.audux.kornichon.buildlogic
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import com.vanniktech.maven.publish.SourcesJar
+import java.util.Properties
 import kotlinx.validation.ApiValidationExtension
 import kotlinx.validation.ExperimentalBCVApi
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import java.util.Properties
 
 /**
  * Convention plugin `kornichon.publishing`.
  *
  * Applies the vanniktech Maven publish plugin (Central Portal, manual release) and the
- * binary-compatibility-validator (JVM + klib ABI dumps). Signing is configured but only
- * required for non-snapshot releases, so `publishToMavenLocal` works without GPG keys.
+ * binary-compatibility-validator (JVM + klib ABI dumps). Signing is configured but only required
+ * for non-snapshot releases, so `publishToMavenLocal` works without GPG keys.
  *
- * Gradle only reads the root `gradle.properties` and the user-home one, not the per-module
- * files. This plugin therefore reads the module's own `gradle.properties` explicitly so each
- * module can declare its POM metadata next to its build script.
+ * Gradle only reads the root `gradle.properties` and the user-home one, not the per-module files.
+ * This plugin therefore reads the module's own `gradle.properties` explicitly so each module can
+ * declare its POM metadata next to its build script.
  */
 class KornichonPublishingConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            val moduleProperties = Properties().apply {
-                val file = layout.projectDirectory.file("gradle.properties").asFile
-                if (file.isFile) {
-                    file.inputStream().use { load(it) }
+            val moduleProperties =
+                Properties().apply {
+                    val file = layout.projectDirectory.file("gradle.properties").asFile
+                    if (file.isFile) {
+                        file.inputStream().use { load(it) }
+                    }
                 }
-            }
 
             fun requiredProperty(name: String): String =
                 providers.gradleProperty(name).orNull

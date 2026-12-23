@@ -28,8 +28,8 @@ public object LoginTags {
 /**
  * A tiny login screen: email, password, submit, and a greeting or error message.
  *
- * The screen is deliberately simple; it exists to demonstrate user-defined steps driving a
- * Compose UI test.
+ * The screen is deliberately simple; it exists to demonstrate user-defined steps driving a Compose
+ * UI test.
  */
 @Composable
 public fun LoginScreen(

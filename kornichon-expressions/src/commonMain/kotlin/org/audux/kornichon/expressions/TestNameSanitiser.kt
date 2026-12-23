@@ -3,9 +3,9 @@ package org.audux.kornichon.expressions
 /**
  * Turns a scenario name into a stable, readable test name.
  *
- * The result is safe to use as a Kotlin test method name or a JUnit display name: it keeps
- * letters, digits and spaces, collapses whitespace, and replaces everything else with a
- * single space. The output is never blank.
+ * The result is safe to use as a Kotlin test method name or a JUnit display name: it keeps letters,
+ * digits and spaces, collapses whitespace, and replaces everything else with a single space. The
+ * output is never blank.
  */
 public object TestNameSanitiser {
     /**

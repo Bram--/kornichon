@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Build: ktfmt formatting via the `kornichon.ktfmt` convention plugin (`./gradlew ktfmtFormat` /
+  `ktfmtCheck`), with `.editorconfig` aligned to the KotlinLang style. `ktfmtCheck` runs as part
+  of `check`.
+- Build: SonarQube analysis via the `kornichon.sonar` convention plugin and
+  `sonar-project.properties` (`./gradlew sonar`), plus a `sonar.yml` CI workflow.
 - `kornichon-intellij`: IntelliJ Platform plugin (JVM-only, not published) that adds Gherkin
   syntax highlighting for `*.feature` files, navigation from a step to its declaration in a
   `steps { }` block, a gutter icon on resolved steps, completion of declared step expressions,
@@ -37,10 +42,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Build: pin the Kotlin `languageVersion` and `apiVersion` to 2.3 in the convention plugins. The
-  IDE (Android Studio) bundles an older Kotlin compiler than the one this build uses; without the
-  pin it read the newer stdlib and reported "Some Kotlin runtime libraries has an unsupported
-  binary format", which `allWarningsAsErrors` then turned into a build failure.
+- Build: use Kotlin 2.3.20 and Compose Multiplatform 1.12.1 instead of Kotlin 2.5.0 and Compose
+  Multiplatform 1.13.0 so the project's stdlib metadata version matches the Kotlin plugin bundled
+  in Android Studio 2026.1. The IDE reported "Some Kotlin runtime libraries has an unsupported
+  binary format" because the 2.5.0 stdlib was newer than the IDE's Kotlin plugin. Pinning
+  `languageVersion`/`apiVersion` to 2.3 did not fix this, because the stdlib's metadata version
+  comes from the compiler version, not from the language/API pin. Compose Multiplatform 1.13.0 is
+  built with Kotlin 2.4.20 (klib ABI 2.4.0), which the Kotlin 2.3.20 compiler cannot consume, so
+  the Compose version is pinned to 1.12.1 (built with Kotlin 2.3.20, klib ABI 2.3.0).
 - `kornichon-intellij`: the lexer now emits an `EOL` token for every newline and never produces
   zero-length tokens, so the token stream covers the whole buffer. Previously the newline was
   skipped, which broke the platform's incremental lexer and left `*.feature` files without syntax

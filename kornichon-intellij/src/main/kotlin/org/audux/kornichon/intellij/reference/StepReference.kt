@@ -12,8 +12,8 @@ import org.audux.kornichon.intellij.index.stepDeclarationIndex
 /**
  * A reference from a step's text to its declaration(s) in a `steps { }` block.
  *
- * Resolution reuses the Kornichon expression engine, so the IDE and the runtime agree on which
- * step text matches which expression.
+ * Resolution reuses the Kornichon expression engine, so the IDE and the runtime agree on which step
+ * text matches which expression.
  */
 public class StepReference(
     element: PsiElement,
@@ -25,14 +25,16 @@ public class StepReference(
         val scope = GlobalSearchScope.projectScope(project)
         val declarations = stepDeclarationIndex.findDeclarations(project, scope)
         val matching = declarations.filter { matches(it, stepText) }
-        return matching.mapNotNull { declaration ->
-            declaration.element?.let { PsiElementResolveResult(it) }
-        }.toTypedArray()
+        return matching
+            .mapNotNull { declaration ->
+                declaration.element?.let { PsiElementResolveResult(it) }
+            }
+            .toTypedArray()
     }
 
     /**
-     * Returns the step expressions declared in the project, so the IDE can offer them as
-     * completion variants for a step line.
+     * Returns the step expressions declared in the project, so the IDE can offer them as completion
+     * variants for a step line.
      */
     override fun getVariants(): Array<Any> {
         val project = element.project

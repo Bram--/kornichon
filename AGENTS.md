@@ -47,7 +47,7 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 
 | Path | Purpose |
 |---|---|
-| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin` |
+| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin`, `kornichon.ktfmt`, `kornichon.sonar` |
 | `kornichon-expressions/` | `org.audux.kornichon.expressions`: Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
 | `kornichon-core/` | `org.audux.kornichon`: `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run |
 | `kornichon-compose/` | `org.audux.kornichon.compose`: runs scenarios inside `runComposeUiTest` |
@@ -55,7 +55,9 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 | `samples/login/` | Example consumer with **user-defined** steps. Not published. |
 | `*/api/` | Committed ABI dumps. Don't hand-edit. |
 | `kotlin-js-store/` | Yarn lock file(s) for Wasm tests. Commit; don't delete. |
-| `.github/workflows/` | `ci.yml` (PRs), `publish.yml` (tags, macOS only) |
+| `.editorconfig` | IDE formatting aligned with ktfmt's KotlinLang style |
+| `sonar-project.properties` | SonarQube/SonarCloud analysis configuration, loaded by `kornichon.sonar` |
+| `.github/workflows/` | `ci.yml` (PRs), `publish.yml` (tags, macOS only), `sonar.yml` (SonarQube analysis) |
 
 ## Environment setup
 
@@ -81,13 +83,18 @@ Always use the wrapper (`./gradlew`). Prefer module-scoped tasks while iterating
 | Wasm browser tests | `./gradlew :kornichon-core:wasmJsBrowserTest` |
 | ABI check | `./gradlew apiCheck` |
 | Update ABI dumps (intentional API change only) | `./gradlew apiDump` |
+| Check formatting | `./gradlew ktfmtCheck` |
+| Format all Kotlin sources | `./gradlew ktfmtFormat` |
+| SonarQube analysis (needs `SONAR_TOKEN`) | `./gradlew sonar` |
 | Update Wasm Yarn lock | `./gradlew kotlinWasmUpgradeYarnLock` |
 | Publish locally | `./gradlew publishToMavenLocal` |
 | Sample against published artifacts | `./gradlew publishToMavenLocal && ./gradlew -Pkornichon.sample.useMavenLocal=true :samples:login:allTests` |
 
 ## Code style
 
-- Kotlin official code style (`kotlin.code.style=official`).
+- Kotlin official code style (`kotlin.code.style=official`), enforced by ktfmt in the
+  `kornichon.ktfmt` convention plugin. Run `./gradlew ktfmtFormat` before committing; `ktfmtCheck`
+  runs as part of `check`.
 - Explicit visibility and return types on public API, with KDoc on every public declaration.
 - No `!!`. Use `checkNotNull`/`requireNotNull` with a message, or restructure.
 - No `GlobalScope`, no `Thread.sleep`, no fixed delays.
@@ -114,11 +121,21 @@ Always use the wrapper (`./gradlew`). Prefer module-scoped tasks while iterating
 4. `git status` shows no build outputs or IDE files. If it does, fix `.gitignore`.
 5. `CHANGELOG.md` has an entry under `## [Unreleased]` for user-visible changes.
 6. This file is still accurate.
+7. Formatting is clean (`./gradlew ktfmtCheck`; `build` runs it via `check`).
 
 If you couldn't run something (no Mac, no device, no Chrome), say so explicitly. Never claim it passed.
 
 ## Known gotchas
 
+- **ktfmt is configured in `kornichon.ktfmt`, not in a standalone config file.** The plugin uses
+  the KotlinLang style (4-space indent, trailing commas). `.editorconfig` mirrors those rules for
+  IntelliJ/Android Studio. `ktfmtCheck` is wired into `check`, so `./gradlew build` fails on
+  unformatted Kotlin.
+- **SonarQube reads `sonar-project.properties` through `kornichon.sonar`.** The Gradle plugin does
+  not read that file on its own; the convention plugin loads it into the `sonar` extension. Do not
+  set `sonar.sources`/`sonar.tests` there: the Gradle plugin computes them per module from the
+  Kotlin Multiplatform source sets, and setting them on the root project indexes subproject files
+  twice.
 - **iOS is skipped silently on Linux.** Verify iOS changes on macOS.
 - **Publishing must happen on macOS.** Otherwise the iOS variants are missing from the `.module` file.
 - **Compose UI Test on Android** needs `androidx.compose.ui:ui-test-manifest` on the device-test
@@ -152,7 +169,8 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
 - **Step expressions must be string literals** (no templates). The IDE plugin indexes them statically.
 - **Wasm Yarn lock mismatch** after a Kotlin or npm dependency bump: run the upgrade task above.
   Don't delete `kotlin-js-store/`.
-- **Compose 1.13 requires compileSdk 37.1.** The convention plugin pins the minor API level.
+- **Compose Multiplatform requires a recent compileSdk.** The convention plugin pins the minor API
+  level (currently 37.1).
 - **Compose resources tasks need an output directory.** The Compose plugin registers
   `copy*ComposeResourcesToAndroidAssets` tasks for the Android KMP compilations without
   configuring their output directory; `kornichon.compose-library` points them at a build
@@ -160,11 +178,14 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
 - **Compose UI tests need an `actual` per test target.** `ComposeTestBase` (and the sample's
   `SampleComposeTestBase`) have `actual`s in `androidHostTest` (Robolectric), `androidDeviceTest`,
   `iosTest` and `wasmJsTest`. Add a new `actual` when you add a target.
-- **Kotlin `languageVersion`/`apiVersion` are pinned to 2.3.** The IDE (Android Studio) bundles an
-  older Kotlin compiler than the one this build uses. Without the pin the IDE compiler reads the
-  newer stdlib and reports "Some Kotlin runtime libraries has an unsupported binary format", which
-  `allWarningsAsErrors` turns into a build failure. Raise the pin only when the IDE's bundled
-  Kotlin catches up, and only if a feature actually needs it.
+- **The Kotlin version must match the IDE's bundled Kotlin plugin.** Android Studio 2026.1 bundles
+  a Kotlin 2.3.x plugin. If the build uses a newer Kotlin, the IDE reads the newer stdlib and
+  reports "Some Kotlin runtime libraries has an unsupported binary format". Pinning
+  `languageVersion`/`apiVersion` does **not** fix this: the stdlib's metadata version comes from
+  the Kotlin compiler version, not from the language/API pin. Keep `kotlin` in
+  `gradle/libs.versions.toml` at the IDE's Kotlin version (currently 2.3.20), and raise it only
+  when the IDE's bundled Kotlin catches up. The `languageVersion`/`apiVersion` pin to 2.3 in the
+  convention plugins keeps the project's own code within the same language/API level.
 
 ## Commits and pull requests
 

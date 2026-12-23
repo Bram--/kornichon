@@ -1,13 +1,14 @@
 package org.audux.kornichon.expressions
 
-import org.audux.kornichon.expressions.gherkin.GherkinParser
-import org.audux.kornichon.expressions.gherkin.StepKeyword
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import org.audux.kornichon.expressions.gherkin.GherkinParser
+import org.audux.kornichon.expressions.gherkin.StepKeyword
 
 class GherkinParserTest {
-    private val feature = """
+    private val feature =
+        """
         @smoke
         Feature: Counting
           A feature about counting.
@@ -28,7 +29,8 @@ class GherkinParserTest {
               | amount | total |
               | 1      | 2     |
               | 2      | 3     |
-    """.trimIndent()
+        """
+            .trimIndent()
 
     @Test
     fun parsesFeatureNameAndTags() {

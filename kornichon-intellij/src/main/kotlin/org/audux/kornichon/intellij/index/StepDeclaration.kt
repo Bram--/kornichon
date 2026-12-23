@@ -29,8 +29,8 @@ public class StepDeclaration(
          *
          * The pointer targets the leaf element at [offset] (the string literal that declares the
          * step), not the file itself. "Go to Declaration" only navigates to a resolve target that
-         * is a real declaration element; resolving to a [PsiFile] makes the IDE report
-         * "Cannot find declaration to go to".
+         * is a real declaration element; resolving to a [PsiFile] makes the IDE report "Cannot find
+         * declaration to go to".
          *
          * @param file the file that declares the step.
          * @param expression the step expression string literal, e.g. `I have {int} items`.

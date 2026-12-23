@@ -7,8 +7,8 @@ import org.audux.kornichon.expressions.gherkin.Step
 /**
  * Reports the steps of a [Feature] that have no matching definition.
  *
- * This is the "dry run" mode: it never executes glue, so it is safe to run against a feature
- * to discover which step definitions are still missing.
+ * This is the "dry run" mode: it never executes glue, so it is safe to run against a feature to
+ * discover which step definitions are still missing.
  */
 public class DryRunReporter<W : Any>(
     private val registry: StepRegistry<W>,
@@ -40,5 +40,6 @@ public class DryRunReporter<W : Any>(
      *
      * @return the snippet, or an empty string when every step is defined.
      */
-    public fun snippet(feature: Feature): String = SnippetGenerator.generate(undefinedSteps(feature))
+    public fun snippet(feature: Feature): String =
+        SnippetGenerator.generate(undefinedSteps(feature))
 }

@@ -28,13 +28,16 @@ dependencies {
 // The IntelliJ Platform Gradle Plugin resolves `pluginVersion` from the root project's
 // `gradle.properties`, not this module's, so the module-level value is read explicitly here.
 // A `-PpluginVersion=…` command-line override still wins.
-val pluginVersion: String = providers.gradleProperty("pluginVersion").orNull
-    ?: layout.projectDirectory.file("gradle.properties").asFile
-        .readLines()
-        .firstOrNull { it.trim().startsWith("pluginVersion") }
-        ?.substringAfter("=")
-        ?.trim()
-    ?: "0.1.0"
+val pluginVersion: String =
+    providers.gradleProperty("pluginVersion").orNull
+        ?: layout.projectDirectory
+            .file("gradle.properties")
+            .asFile
+            .readLines()
+            .firstOrNull { it.trim().startsWith("pluginVersion") }
+            ?.substringAfter("=")
+            ?.trim()
+        ?: "0.1.0"
 
 intellijPlatform {
     pluginConfiguration {
@@ -53,5 +56,7 @@ intellijPlatform {
 // compile task's classpath snapshot cannot be serialized. Disable the configuration cache for
 // this module only; the rest of the build keeps it enabled.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    notCompatibleWithConfigurationCache("IntelliJ Platform Gradle Plugin classpath is not serializable")
+    notCompatibleWithConfigurationCache(
+        "IntelliJ Platform Gradle Plugin classpath is not serializable",
+    )
 }

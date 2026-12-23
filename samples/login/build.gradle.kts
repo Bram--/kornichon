@@ -6,9 +6,8 @@ kornichon {
     androidNamespace = "org.audux.kornichon.samples.login"
 }
 
-val useMavenLocal = providers.gradleProperty("kornichon.sample.useMavenLocal")
-    .map(String::toBoolean)
-    .orElse(false)
+val useMavenLocal =
+    providers.gradleProperty("kornichon.sample.useMavenLocal").map(String::toBoolean).orElse(false)
 val versionName = providers.gradleProperty("VERSION_NAME").get()
 
 if (useMavenLocal.get()) {
@@ -47,9 +46,10 @@ val generateFeatureSources by tasks.registering {
             appendLine("// Generated from src/commonTest/resources/features. Do not edit.")
             appendLine("internal object GeneratedFeatures {")
             for (file in features) {
-                val constant = file.nameWithoutExtension
-                    .split('-', '_')
-                    .joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
+                val constant =
+                    file.nameWithoutExtension.split('-', '_').joinToString("") { part ->
+                        part.replaceFirstChar { it.uppercase() }
+                    }
                 appendLine("    val $constant: String = \"\"\"")
                 append(file.readText().trimEnd('\n'))
                 appendLine()
@@ -88,9 +88,11 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().con
 
 // The sample's Compose UI test runs on iOS, wasmJs and Android devices. It cannot run on the
 // Android host without a fully configured Robolectric environment, so exclude it there.
-tasks.matching { it.name == "testAndroidHostTest" }.configureEach {
-    this as org.gradle.api.tasks.testing.Test
-    filter {
-        excludeTestsMatching("org.audux.kornichon.samples.login.LoginFeatureTest")
+tasks
+    .matching { it.name == "testAndroidHostTest" }
+    .configureEach {
+        this as org.gradle.api.tasks.testing.Test
+        filter {
+            excludeTestsMatching("org.audux.kornichon.samples.login.LoginFeatureTest")
+        }
     }
-}

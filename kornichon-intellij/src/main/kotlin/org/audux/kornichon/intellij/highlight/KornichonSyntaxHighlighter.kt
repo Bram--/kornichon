@@ -10,8 +10,8 @@ import org.audux.kornichon.intellij.lexer.KornichonTokenTypes
 /**
  * Maps lexer tokens to text attributes for the color settings page preview.
  *
- * The editor itself is highlighted by [KornichonAnnotator]; this highlighter exists so the
- * Settings → Color Scheme preview renders correctly.
+ * The editor itself is highlighted by [KornichonAnnotator]; this highlighter exists so the Settings
+ * → Color Scheme preview renders correctly.
  */
 public class KornichonSyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getHighlightingLexer(): Lexer = KornichonLexer()
@@ -22,8 +22,7 @@ public class KornichonSyntaxHighlighter : SyntaxHighlighterBase() {
             KornichonTokenTypes.BACKGROUND_KEYWORD,
             KornichonTokenTypes.SCENARIO_KEYWORD,
             KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
-            KornichonTokenTypes.EXAMPLES_KEYWORD,
-            -> pack(KornichonHighlighting.KEYWORD)
+            KornichonTokenTypes.EXAMPLES_KEYWORD -> pack(KornichonHighlighting.KEYWORD)
 
             KornichonTokenTypes.STEP_KEYWORD -> pack(KornichonHighlighting.STEP_KEYWORD)
             KornichonTokenTypes.STEP_TEXT -> pack(KornichonHighlighting.STEP_TEXT)

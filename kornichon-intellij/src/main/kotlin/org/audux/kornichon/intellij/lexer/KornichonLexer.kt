@@ -6,9 +6,9 @@ import com.intellij.psi.tree.IElementType
 /**
  * A line-oriented lexer for Kornichon Gherkin files.
  *
- * Each line is classified by its leading token: a keyword (`Feature:`, `Scenario:`, `Given`, …),
- * a tag, a comment, a table row, or plain text. The lexer emits one token per line segment plus
- * an [KornichonTokenTypes.EOL] token, which keeps the annotator and reference contributor simple.
+ * Each line is classified by its leading token: a keyword (`Feature:`, `Scenario:`, `Given`, …), a
+ * tag, a comment, a table row, or plain text. The lexer emits one token per line segment plus an
+ * [KornichonTokenTypes.EOL] token, which keeps the annotator and reference contributor simple.
  */
 public class KornichonLexer : LexerBase() {
     private var buffer: CharSequence = ""
@@ -136,27 +136,32 @@ public class KornichonLexer : LexerBase() {
     private data class Keyword(val text: String, val type: IElementType, val length: Int)
 
     private companion object {
-        private val KEYWORDS: List<Keyword> = listOf(
-            Keyword("Feature:", KornichonTokenTypes.FEATURE_KEYWORD, "Feature:".length),
-            Keyword("Background:", KornichonTokenTypes.BACKGROUND_KEYWORD, "Background:".length),
-            Keyword(
-                "Scenario Outline:",
-                KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
-                "Scenario Outline:".length,
-            ),
-            Keyword(
-                "Scenario Template:",
-                KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
-                "Scenario Template:".length,
-            ),
-            Keyword("Scenario:", KornichonTokenTypes.SCENARIO_KEYWORD, "Scenario:".length),
-            Keyword("Examples:", KornichonTokenTypes.EXAMPLES_KEYWORD, "Examples:".length),
-            Keyword("Scenarios:", KornichonTokenTypes.EXAMPLES_KEYWORD, "Scenarios:".length),
-            Keyword("Given", KornichonTokenTypes.STEP_KEYWORD, "Given".length),
-            Keyword("When", KornichonTokenTypes.STEP_KEYWORD, "When".length),
-            Keyword("Then", KornichonTokenTypes.STEP_KEYWORD, "Then".length),
-            Keyword("And", KornichonTokenTypes.STEP_KEYWORD, "And".length),
-            Keyword("But", KornichonTokenTypes.STEP_KEYWORD, "But".length),
-        )
+        private val KEYWORDS: List<Keyword> =
+            listOf(
+                Keyword("Feature:", KornichonTokenTypes.FEATURE_KEYWORD, "Feature:".length),
+                Keyword(
+                    "Background:",
+                    KornichonTokenTypes.BACKGROUND_KEYWORD,
+                    "Background:".length,
+                ),
+                Keyword(
+                    "Scenario Outline:",
+                    KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
+                    "Scenario Outline:".length,
+                ),
+                Keyword(
+                    "Scenario Template:",
+                    KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
+                    "Scenario Template:".length,
+                ),
+                Keyword("Scenario:", KornichonTokenTypes.SCENARIO_KEYWORD, "Scenario:".length),
+                Keyword("Examples:", KornichonTokenTypes.EXAMPLES_KEYWORD, "Examples:".length),
+                Keyword("Scenarios:", KornichonTokenTypes.EXAMPLES_KEYWORD, "Scenarios:".length),
+                Keyword("Given", KornichonTokenTypes.STEP_KEYWORD, "Given".length),
+                Keyword("When", KornichonTokenTypes.STEP_KEYWORD, "When".length),
+                Keyword("Then", KornichonTokenTypes.STEP_KEYWORD, "Then".length),
+                Keyword("And", KornichonTokenTypes.STEP_KEYWORD, "And".length),
+                Keyword("But", KornichonTokenTypes.STEP_KEYWORD, "But".length),
+            )
     }
 }

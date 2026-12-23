@@ -5,12 +5,10 @@ import com.intellij.openapi.fileTypes.SyntaxHighlighter
 import com.intellij.openapi.options.colors.AttributesDescriptor
 import com.intellij.openapi.options.colors.ColorDescriptor
 import com.intellij.openapi.options.colors.ColorSettingsPage
-import org.audux.kornichon.intellij.KornichonIcons
 import javax.swing.Icon
+import org.audux.kornichon.intellij.KornichonIcons
 
-/**
- * Exposes the Kornichon text attributes under Settings → Editor → Color Scheme → Kornichon.
- */
+/** Exposes the Kornichon text attributes under Settings → Editor → Color Scheme → Kornichon. */
 public class KornichonColorSettingsPage : ColorSettingsPage {
     override fun getIcon(): Icon = KornichonIcons.FILE
 
@@ -28,26 +26,29 @@ public class KornichonColorSettingsPage : ColorSettingsPage {
     override fun getDemoText(): String = DEMO_TEXT
 
     private companion object {
-        private val DESCRIPTORS = arrayOf(
-            AttributesDescriptor("Keyword", KornichonHighlighting.KEYWORD),
-            AttributesDescriptor("Step keyword", KornichonHighlighting.STEP_KEYWORD),
-            AttributesDescriptor("Step text", KornichonHighlighting.STEP_TEXT),
-            AttributesDescriptor("Tag", KornichonHighlighting.TAG),
-            AttributesDescriptor("Comment", KornichonHighlighting.COMMENT),
-            AttributesDescriptor("Table row", KornichonHighlighting.TABLE_ROW),
-            AttributesDescriptor("Text", KornichonHighlighting.TEXT),
-        )
+        private val DESCRIPTORS =
+            arrayOf(
+                AttributesDescriptor("Keyword", KornichonHighlighting.KEYWORD),
+                AttributesDescriptor("Step keyword", KornichonHighlighting.STEP_KEYWORD),
+                AttributesDescriptor("Step text", KornichonHighlighting.STEP_TEXT),
+                AttributesDescriptor("Tag", KornichonHighlighting.TAG),
+                AttributesDescriptor("Comment", KornichonHighlighting.COMMENT),
+                AttributesDescriptor("Table row", KornichonHighlighting.TABLE_ROW),
+                AttributesDescriptor("Text", KornichonHighlighting.TEXT),
+            )
 
-        private val ADDITIONAL_TAGS = mapOf(
-            "keyword" to KornichonHighlighting.KEYWORD,
-            "stepKeyword" to KornichonHighlighting.STEP_KEYWORD,
-            "stepText" to KornichonHighlighting.STEP_TEXT,
-            "tag" to KornichonHighlighting.TAG,
-            "comment" to KornichonHighlighting.COMMENT,
-            "tableRow" to KornichonHighlighting.TABLE_ROW,
-        )
+        private val ADDITIONAL_TAGS =
+            mapOf(
+                "keyword" to KornichonHighlighting.KEYWORD,
+                "stepKeyword" to KornichonHighlighting.STEP_KEYWORD,
+                "stepText" to KornichonHighlighting.STEP_TEXT,
+                "tag" to KornichonHighlighting.TAG,
+                "comment" to KornichonHighlighting.COMMENT,
+                "tableRow" to KornichonHighlighting.TABLE_ROW,
+            )
 
-        private val DEMO_TEXT = """
+        private val DEMO_TEXT =
+            """
             <comment># A sample feature</comment>
             <tag>@smoke</tag>
             <keyword>Feature:</keyword> Sample feature
@@ -56,6 +57,7 @@ public class KornichonColorSettingsPage : ColorSettingsPage {
                 <stepKeyword>Given</stepKeyword> <stepText>I have 3 items</stepText>
                 <stepKeyword>When</stepKeyword> <stepText>I add 2 items</stepText>
                 <stepKeyword>Then</stepKeyword> <stepText>I have 5 items</stepText>
-        """.trimIndent()
+            """
+                .trimIndent()
     }
 }

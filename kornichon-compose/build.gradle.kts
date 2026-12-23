@@ -26,9 +26,11 @@ kotlin {
 // Compose UI tests cannot run on the Android host without a fully configured Robolectric
 // environment. They run on iOS and wasmJs in `commonTest`, and on Android as device tests
 // (`connectedAndroidDeviceTest`). Exclude them from the Android host test task.
-tasks.matching { it.name == "testAndroidHostTest" }.configureEach {
-    this as org.gradle.api.tasks.testing.Test
-    filter {
-        excludeTestsMatching("org.audux.kornichon.compose.ComposeScenarioRunnerTest")
+tasks
+    .matching { it.name == "testAndroidHostTest" }
+    .configureEach {
+        this as org.gradle.api.tasks.testing.Test
+        filter {
+            excludeTestsMatching("org.audux.kornichon.compose.ComposeScenarioRunnerTest")
+        }
     }
-}

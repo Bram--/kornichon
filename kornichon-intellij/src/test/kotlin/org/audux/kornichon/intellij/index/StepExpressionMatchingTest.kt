@@ -9,8 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Verifies that the expression engine used by the reference contributor matches step text the
- * same way the runtime does. This is the contract that makes IDE navigation correct.
+ * Verifies that the expression engine used by the reference contributor matches step text the same
+ * way the runtime does. This is the contract that makes IDE navigation correct.
  */
 class StepExpressionMatchingTest {
     @Test

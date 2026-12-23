@@ -10,8 +10,8 @@ import org.audux.kornichon.intellij.psi.KornichonElementTypes
 /**
  * A minimal parser that wraps each step line in a [KornichonElementTypes.STEP] element.
  *
- * Everything else is left as leaf tokens under the file root. This is enough for the annotator
- * and the reference contributor, which both work line by line.
+ * Everything else is left as leaf tokens under the file root. This is enough for the annotator and
+ * the reference contributor, which both work line by line.
  */
 public class KornichonParser : PsiParser {
     override fun parse(root: IElementType, builder: PsiBuilder): ASTNode {

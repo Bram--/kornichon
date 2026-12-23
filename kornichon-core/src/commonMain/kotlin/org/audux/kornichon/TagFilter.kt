@@ -3,10 +3,11 @@ package org.audux.kornichon
 /**
  * A tag filter expression, e.g. `@smoke and not @slow`.
  *
- * Supported operators: `and`, `or`, `not`, and parentheses. A bare tag matches when the
- * scenario carries that tag.
+ * Supported operators: `and`, `or`, `not`, and parentheses. A bare tag matches when the scenario
+ * carries that tag.
  */
-public class TagFilter internal constructor(
+public class TagFilter
+internal constructor(
     private val predicate: (Set<String>) -> Boolean,
 ) {
     /** Returns `true` when [tags] satisfy this filter. */

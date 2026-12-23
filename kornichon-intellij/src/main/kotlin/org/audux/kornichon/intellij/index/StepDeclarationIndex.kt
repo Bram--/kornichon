@@ -17,9 +17,9 @@ import org.audux.kornichon.expressions.ExpressionCompiler
 /**
  * A file-based index of step declarations in Kotlin `steps { }` blocks.
  *
- * The index maps a normalised step expression (e.g. `i have {int} items`) to the files that
- * declare it. Because Kornichon step expressions must be string literals, they can be indexed
- * statically without running any code.
+ * The index maps a normalised step expression (e.g. `i have {int} items`) to the files that declare
+ * it. Because Kornichon step expressions must be string literals, they can be indexed statically
+ * without running any code.
  *
  * The index is intentionally coarse: it keys on the lower-cased expression text so the reference
  * contributor can do the final, precise matching with the expression engine. It deliberately does
@@ -105,8 +105,9 @@ public class StepDeclarationIndex : ScalarIndexExtension<String>() {
     /** Returns the index keys that have at least one containing file in [scope]. */
     private fun indexKeys(project: Project, scope: GlobalSearchScope): List<String> {
         val index = FileBasedIndex.getInstance()
-        return index.getAllKeys(NAME, project)
-            .filter { index.getContainingFiles(NAME, it, scope).isNotEmpty() }
+        return index.getAllKeys(NAME, project).filter {
+            index.getContainingFiles(NAME, it, scope).isNotEmpty()
+        }
     }
 
     private fun collectDeclarations(psiFile: PsiFile): List<StepDeclaration> {
@@ -118,17 +119,18 @@ public class StepDeclarationIndex : ScalarIndexExtension<String>() {
     }
 
     /**
-     * Returns whether [text] matches the step [expression], using the same expression engine as
-     * the runtime.
+     * Returns whether [text] matches the step [expression], using the same expression engine as the
+     * runtime.
      *
      * Compiled expressions are cached because resolution runs on every highlighting pass and the
      * same expressions are matched repeatedly. A malformed expression (which the runtime would
      * reject) simply does not match.
      */
     public fun matches(expression: String, text: String): Boolean {
-        val compiled = compiledExpressions.getOrPut(expression) {
-            runCatching { ExpressionCompiler.compile(expression) }.getOrNull()
-        } ?: return false
+        val compiled =
+            compiledExpressions.getOrPut(expression) {
+                runCatching { ExpressionCompiler.compile(expression) }.getOrNull()
+            } ?: return false
         return compiled.match(text) != null
     }
 
@@ -140,10 +142,12 @@ public class StepDeclarationIndex : ScalarIndexExtension<String>() {
          * Cache of compiled expressions, keyed by the expression text. `null` marks an expression
          * that failed to compile. Bounded to avoid unbounded growth in a long-lived IDE session.
          */
-        private val compiledExpressions = object : LinkedHashMap<String, CompiledExpression?>(64, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CompiledExpression?>?): Boolean =
-                size > MAX_CACHED_EXPRESSIONS
-        }
+        private val compiledExpressions =
+            object : LinkedHashMap<String, CompiledExpression?>(64, 0.75f, true) {
+                override fun removeEldestEntry(
+                    eldest: MutableMap.MutableEntry<String, CompiledExpression?>?,
+                ): Boolean = size > MAX_CACHED_EXPRESSIONS
+            }
 
         private const val MAX_CACHED_EXPRESSIONS = 1024
     }
@@ -171,10 +175,13 @@ internal object StepExpressionScanner {
     fun extract(text: String): List<String> = findAll(text).map { it.expression }
 
     /** Returns every step expression in [text] with its offset. */
-    fun findAll(text: String): List<Match> = STEP_CALL.findAll(text).map { match ->
-        // The capture group starts one character after the opening quote.
-        Match(match.groupValues[1], match.range.first + match.value.indexOf('"') + 1)
-    }.toList()
+    fun findAll(text: String): List<Match> =
+        STEP_CALL.findAll(text)
+            .map { match ->
+                // The capture group starts one character after the opening quote.
+                Match(match.groupValues[1], match.range.first + match.value.indexOf('"') + 1)
+            }
+            .toList()
 
     /** Normalises an expression for case-insensitive index lookups. */
     fun normalise(expression: String): String = expression.trim().lowercase()

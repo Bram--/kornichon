@@ -28,10 +28,10 @@ public class KornichonStep(node: ASTNode) : ASTWrapperPsiElement(node) {
     /**
      * The step text without the leading keyword, or an empty string if the step is empty.
      *
-     * The lexer folds the line's leading indentation into the keyword token, so the element text
-     * is e.g. `    And I submit the form`. The indentation must be skipped before matching the
-     * keyword; otherwise the keyword is not recognised and the whole line (keyword included) is
-     * returned, which then fails to match any declaration.
+     * The lexer folds the line's leading indentation into the keyword token, so the element text is
+     * e.g. ` And I submit the form`. The indentation must be skipped before matching the keyword;
+     * otherwise the keyword is not recognised and the whole line (keyword included) is returned,
+     * which then fails to match any declaration.
      */
     public val stepText: String
         get() {

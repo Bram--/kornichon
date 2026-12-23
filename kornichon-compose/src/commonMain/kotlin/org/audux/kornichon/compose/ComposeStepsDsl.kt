@@ -7,10 +7,11 @@ import org.audux.kornichon.StepsScope
  * A DSL scope for registering Compose step definitions.
  *
  * Step bodies receive the active [ComposeWorld] as their receiver, so they can use
- * [ComposeWorld.composeTest] to drive the UI. The keyword helpers mirror the core
- * [StepsScope] but with a world receiver.
+ * [ComposeWorld.composeTest] to drive the UI. The keyword helpers mirror the core [StepsScope] but
+ * with a world receiver.
  */
-public class ComposeStepsScope internal constructor(
+public class ComposeStepsScope
+internal constructor(
     internal val registry: StepRegistry<ComposeWorld>,
 ) {
     /** Registers a `Given` step. */

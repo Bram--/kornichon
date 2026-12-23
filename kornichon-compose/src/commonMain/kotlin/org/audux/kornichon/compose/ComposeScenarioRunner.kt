@@ -15,17 +15,20 @@ import org.audux.kornichon.expressions.gherkin.Step
 /**
  * A world that exposes the active [ComposeUiTest] scope to step bodies.
  *
- * Step definitions that need to interact with the UI read [composeTest] inside their body.
- * The scope is only valid while the scenario is running.
+ * Step definitions that need to interact with the UI read [composeTest] inside their body. The
+ * scope is only valid while the scenario is running.
  */
+@OptIn(ExperimentalTestApi::class)
 public class ComposeWorld {
     private var test: ComposeUiTest? = null
 
     /** The active Compose UI test scope. */
     public val composeTest: ComposeUiTest
-        get() = test ?: error(
-            "ComposeUiTest is not available. Step bodies may only use it while a scenario runs.",
-        )
+        get() =
+            test
+                ?: error(
+                    "ComposeUiTest is not available. Step bodies may only use it while a scenario runs.",
+                )
 
     internal fun bind(test: ComposeUiTest) {
         this.test = test
@@ -39,8 +42,8 @@ public class ComposeWorld {
 /**
  * Runs Gherkin scenarios inside a Compose UI test, creating a fresh [ComposeWorld] per scenario.
  *
- * Each scenario is executed inside [runComposeUiTest], so step bodies can use the Compose UI
- * test APIs (`onNodeWithTag`, `performClick`, …) through [ComposeWorld.composeTest].
+ * Each scenario is executed inside [runComposeUiTest], so step bodies can use the Compose UI test
+ * APIs (`onNodeWithTag`, `performClick`, …) through [ComposeWorld.composeTest].
  */
 public class ComposeScenarioRunner(
     private val registry: StepRegistry<ComposeWorld>,
@@ -83,22 +86,24 @@ public class ComposeScenarioRunner(
                 scenario.steps.forEach { step ->
                     val match = registry.find(step.text)
                     if (match == null) {
-                        result = ScenarioResult(
-                            scenario.name,
-                            ScenarioStatus.UNDEFINED,
-                            failingStep = step.text,
-                        )
+                        result =
+                            ScenarioResult(
+                                scenario.name,
+                                ScenarioStatus.UNDEFINED,
+                                failingStep = step.text,
+                            )
                         return@forEach
                     }
                     try {
                         match.first.body(world, match.second)
                     } catch (error: Throwable) {
-                        result = ScenarioResult(
-                            scenario.name,
-                            ScenarioStatus.FAILED,
-                            failingStep = step.text,
-                            error = error,
-                        )
+                        result =
+                            ScenarioResult(
+                                scenario.name,
+                                ScenarioStatus.FAILED,
+                                failingStep = step.text,
+                                error = error,
+                            )
                         return@forEach
                     }
                 }
@@ -112,9 +117,10 @@ public class ComposeScenarioRunner(
     private fun expandOutline(outline: ScenarioOutline): List<Scenario> =
         outline.examples.map { row ->
             val values = outline.exampleHeaders.zip(row).toMap()
-            val steps = outline.steps.map { step ->
-                Step(step.keyword, substitute(step.text, values), step.line)
-            }
+            val steps =
+                outline.steps.map { step ->
+                    Step(step.keyword, substitute(step.text, values), step.line)
+                }
             Scenario(
                 name = "${outline.name} [${row.joinToString(", ")}]",
                 steps = steps,

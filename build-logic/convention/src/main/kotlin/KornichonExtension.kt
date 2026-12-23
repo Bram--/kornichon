@@ -3,8 +3,8 @@ package org.audux.kornichon.buildlogic
 /**
  * Per-module opt-ins for the Kornichon convention plugins.
  *
- * `kornichon { jvm = true }` adds the JVM target. `androidNamespace` overrides the
- * namespace derived from the Gradle project name.
+ * `kornichon { jvm = true }` adds the JVM target. `androidNamespace` overrides the namespace
+ * derived from the Gradle project name.
  */
 open class KornichonExtension {
     var jvm: Boolean = false

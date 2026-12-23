@@ -12,10 +12,11 @@ class StepRegistryTest {
 
     @Test
     fun registersAndMatchesSteps() {
-        val registry = steps<World> {
-            Given("I have {int} items") { count: Int -> }
-            When("I add {int}") { amount: Int -> }
-        }
+        val registry =
+            steps<World> {
+                Given("I have {int} items") { count: Int -> }
+                When("I add {int}") { amount: Int -> }
+            }
         registry.freeze()
         assertNotNull(registry.find("I have 3 items"))
         assertNotNull(registry.find("I add 2"))
@@ -25,10 +26,11 @@ class StepRegistryTest {
     @Test
     fun resolvesParameterTypesAfterRegistration() {
         // The custom parameter type is registered after the step that uses it.
-        val registry = steps<World> {
-            Given("the value is {hex}") { value: Int -> }
-            parameterType("hex", "[0-9a-f]+") { it.toInt(16) }
-        }
+        val registry =
+            steps<World> {
+                Given("the value is {hex}") { value: Int -> }
+                parameterType("hex", "[0-9a-f]+") { it.toInt(16) }
+            }
         registry.freeze()
         val match = registry.find("the value is ff")
         assertNotNull(match)
@@ -37,14 +39,16 @@ class StepRegistryTest {
 
     @Test
     fun registrationOrderDoesNotMatter() {
-        val first = steps<World> {
-            Given("I have {int} items") { _: Int -> }
-            parameterType("int", "-?\\d+") { it.toInt() }
-        }
-        val second = steps<World> {
-            parameterType("int", "-?\\d+") { it.toInt() }
-            Given("I have {int} items") { _: Int -> }
-        }
+        val first =
+            steps<World> {
+                Given("I have {int} items") { _: Int -> }
+                parameterType("int", "-?\\d+") { it.toInt() }
+            }
+        val second =
+            steps<World> {
+                parameterType("int", "-?\\d+") { it.toInt() }
+                Given("I have {int} items") { _: Int -> }
+            }
         first.freeze()
         second.freeze()
         assertEquals(

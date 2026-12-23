@@ -1,20 +1,21 @@
 package org.audux.kornichon.expressions
 
-import org.audux.kornichon.expressions.gherkin.Step
-import org.audux.kornichon.expressions.gherkin.StepKeyword
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.audux.kornichon.expressions.gherkin.Step
+import org.audux.kornichon.expressions.gherkin.StepKeyword
 
 class SnippetAndSanitiserTest {
     @Test
     fun generatesSnippetForUndefinedSteps() {
-        val snippet = SnippetGenerator.generate(
-            listOf(
-                Step(StepKeyword.GIVEN, "I have 3 items", 1),
-                Step(StepKeyword.WHEN, "I add 2", 2),
-            ),
-        )
+        val snippet =
+            SnippetGenerator.generate(
+                listOf(
+                    Step(StepKeyword.GIVEN, "I have 3 items", 1),
+                    Step(StepKeyword.WHEN, "I add 2", 2),
+                ),
+            )
         assertTrue(snippet.contains("Given(\"I have {int} items\")"))
         assertTrue(snippet.contains("When(\"I add {int}\")"))
     }

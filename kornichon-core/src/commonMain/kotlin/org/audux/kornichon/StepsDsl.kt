@@ -3,15 +3,16 @@ package org.audux.kornichon
 /**
  * A DSL scope for registering step definitions.
  *
- * Step expressions must be plain string literals at the call site so a future IDE plugin can
- * index them statically. The [Given], [When], [Then] and [And] helpers all register into the
- * same [StepRegistry]; the keyword is documentation only and does not affect matching.
+ * Step expressions must be plain string literals at the call site so a future IDE plugin can index
+ * them statically. The [Given], [When], [Then] and [And] helpers all register into the same
+ * [StepRegistry]; the keyword is documentation only and does not affect matching.
  *
  * Step bodies receive the world as their receiver, so they can read and mutate it.
  *
  * @param W the world type shared by every step in this scope.
  */
-public class StepsScope<W : Any> internal constructor(
+public class StepsScope<W : Any>
+internal constructor(
     internal val registry: StepRegistry<W>,
 ) {
     /** Registers a `Given` step. */

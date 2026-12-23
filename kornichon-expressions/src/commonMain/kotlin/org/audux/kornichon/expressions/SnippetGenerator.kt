@@ -20,21 +20,29 @@ public object SnippetGenerator {
         if (steps.isEmpty()) return ""
         val builder = StringBuilder("steps {\n")
         steps.forEach { step ->
-            val keyword = when (step.keyword) {
-                StepKeyword.GIVEN -> "Given"
-                StepKeyword.WHEN -> "When"
-                StepKeyword.THEN -> "Then"
-                StepKeyword.AND -> "And"
-            }
+            val keyword =
+                when (step.keyword) {
+                    StepKeyword.GIVEN -> "Given"
+                    StepKeyword.WHEN -> "When"
+                    StepKeyword.THEN -> "Then"
+                    StepKeyword.AND -> "And"
+                }
             val (expression, parameters) = toExpression(step.text)
-            val lambda = if (parameters.isEmpty()) {
-                "{ }"
-            } else {
-                val args = parameters.joinToString(", ") { it }
-                "{ $args -> }"
-            }
-            builder.append("    ").append(keyword).append("(\"").append(expression)
-                .append("\") ").append(lambda).append('\n')
+            val lambda =
+                if (parameters.isEmpty()) {
+                    "{ }"
+                } else {
+                    val args = parameters.joinToString(", ") { it }
+                    "{ $args -> }"
+                }
+            builder
+                .append("    ")
+                .append(keyword)
+                .append("(\"")
+                .append(expression)
+                .append("\") ")
+                .append(lambda)
+                .append('\n')
         }
         builder.append("}\n")
         return builder.toString()

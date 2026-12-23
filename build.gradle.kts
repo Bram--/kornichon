@@ -5,4 +5,5 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
     alias(libs.plugins.binary.compatibility.validator) apply false
+    id("kornichon.sonar")
 }

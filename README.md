@@ -90,22 +90,22 @@ val results = runner.run(GherkinParser.parse(featureText))
 | `kornichon-core` | ✅ | ✅ | ✅ | ✅ |
 | `kornichon-compose` | ✅ | ✅ | ✅ | — |
 
-`iosX64` is intentionally **not** published: it is a Tier 3 target and the Kotlin/Native
-compiler no longer supports Intel macOS hosts as of Kotlin 2.5.0.
+`iosX64` is intentionally **not** published: it is a Tier 3 target and the project targets Apple
+Silicon (`iosArm64`, `iosSimulatorArm64`).
 
 ## Compatibility matrix
 
 | Component | Version | Notes |
 |---|---|---|
-| Gradle | 9.8.1 | Kotlin 2.5.0 supports Gradle 8.14–9.8.1 |
-| Kotlin | 2.5.0 | Supports AGP 8.8.2–9.4.1 |
+| Gradle | 9.8.1 | Tested with Kotlin 2.3.20 |
+| Kotlin | 2.3.20 | Matches the Kotlin plugin bundled in Android Studio 2026.1 |
 | Android Gradle Plugin | 9.4.1 | Requires Gradle 9.6.0+, JDK 17 |
-| Compose Multiplatform | 1.13.0 | Requires Kotlin 2.1.0+; uses Jetpack Compose 1.13.0 |
+| Compose Multiplatform | 1.12.1 | Requires Kotlin 2.1.0+; uses Jetpack Compose 1.12.x |
 | vanniktech maven publish | 0.37.0 | Central Portal publishing |
 | binary-compatibility-validator | 0.18.2 | JVM + klib ABI dumps |
 | JDK toolchain | 17 | |
 | Android minSdk | 24 | |
-| Android compileSdk | 37.1 | Required by Compose 1.13.0 |
+| Android compileSdk | 37.1 | Pinned by the convention plugin |
 
 ## Publishing
 
@@ -163,13 +163,23 @@ deliberate TODO. Sources jars are published for every variant.
 
 | Path | Purpose |
 |---|---|
-| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing` |
+| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin`, `kornichon.ktfmt`, `kornichon.sonar` |
 | `kornichon-expressions/` | Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
 | `kornichon-core/` | `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run |
 | `kornichon-compose/` | Runs scenarios inside `runComposeUiTest` |
 | `samples/login/` | Example consumer with user-defined steps. Not published. |
 | `*/api/` | Committed ABI dumps. Don't hand-edit. |
 | `kotlin-js-store/` | Yarn lock file(s) for Wasm tests. Commit; don't delete. |
+| `.editorconfig` | IDE formatting aligned with ktfmt's KotlinLang style |
+| `sonar-project.properties` | SonarQube/SonarCloud analysis configuration |
+
+## Formatting and analysis
+
+```sh
+./gradlew ktfmtFormat   # format all Kotlin sources
+./gradlew ktfmtCheck    # verify formatting (also runs as part of `check`)
+./gradlew sonar         # run SonarQube analysis (needs SONAR_TOKEN)
+```
 
 ## License
 

@@ -6,8 +6,8 @@ import javax.swing.Icon
 /**
  * The `*.feature` file type for Kornichon Gherkin files.
  *
- * Registered in `plugin.xml` with `fieldName="INSTANCE"`, so the single instance below is the
- * one the platform uses.
+ * Registered in `plugin.xml` with `fieldName="INSTANCE"`, so the single instance below is the one
+ * the platform uses.
  */
 public object KornichonFileType : LanguageFileType(KornichonLanguage) {
     override fun getName(): String = "Kornichon Feature"

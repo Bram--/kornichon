@@ -21,14 +21,13 @@ public class StepDeclarationLineMarkerProvider : RelatedItemLineMarkerProvider()
     ) {
         val step = element as? KornichonStep ?: return
         val reference = step.references.firstOrNull() as? PsiPolyVariantReference ?: return
-        val targets = reference.multiResolve(false)
-            .mapNotNull { it.element }
-            .filter { it.isValid }
+        val targets = reference.multiResolve(false).mapNotNull { it.element }.filter { it.isValid }
         if (targets.isEmpty()) return
 
-        val builder = NavigationGutterIconBuilder.create(KornichonIcons.FILE)
-            .setTargets(targets)
-            .setTooltipText("Go to step declaration")
+        val builder =
+            NavigationGutterIconBuilder.create(KornichonIcons.FILE)
+                .setTargets(targets)
+                .setTooltipText("Go to step declaration")
         result.add(builder.createLineMarkerInfo(step.firstChild ?: step))
     }
 }

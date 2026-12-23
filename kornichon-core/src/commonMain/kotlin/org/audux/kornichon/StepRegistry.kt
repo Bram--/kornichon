@@ -9,10 +9,12 @@ import org.audux.kornichon.expressions.ParameterType
  *
  * @param W the world type.
  * @property expression the original step expression text.
- * @property compiled the compiled expression used for matching, or `null` before [StepRegistry.freeze].
+ * @property compiled the compiled expression used for matching, or `null` before
+ *   [StepRegistry.freeze].
  * @property body the glue invoked with the world and the captured arguments.
  */
-public class StepDefinition<W : Any> internal constructor(
+public class StepDefinition<W : Any>
+internal constructor(
     public val expression: String,
     public val compiled: CompiledExpression?,
     public val body: (W, List<Any?>) -> Unit,
@@ -21,8 +23,8 @@ public class StepDefinition<W : Any> internal constructor(
 /**
  * A registry of step definitions and parameter types for a world of type [W].
  *
- * Parameter types are resolved when the registry is [freeze]d, after all glue has been
- * registered, so the order in which glue files are registered does not matter.
+ * Parameter types are resolved when the registry is [freeze]d, after all glue has been registered,
+ * so the order in which glue files are registered does not matter.
  *
  * @param W the world type shared by every step in this registry.
  */
@@ -76,8 +78,11 @@ public class StepRegistry<W : Any> {
     public fun find(text: String): Pair<StepDefinition<W>, List<Any?>>? {
         check(frozen) { "Call freeze() before matching steps" }
         definitions.forEach { definition ->
-            val compiled = definition.compiled
-                ?: error("Step '${definition.expression}' was not compiled; call freeze() first")
+            val compiled =
+                definition.compiled
+                    ?: error(
+                        "Step '${definition.expression}' was not compiled; call freeze() first",
+                    )
             val args = compiled.match(text)
             if (args != null) return definition to args
         }

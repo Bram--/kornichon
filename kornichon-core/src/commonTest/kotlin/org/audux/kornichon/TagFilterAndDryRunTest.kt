@@ -1,10 +1,10 @@
 package org.audux.kornichon
 
-import org.audux.kornichon.expressions.gherkin.GherkinParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.audux.kornichon.expressions.gherkin.GherkinParser
 
 class TagFilterAndDryRunTest {
     private class World
@@ -36,17 +36,20 @@ class TagFilterAndDryRunTest {
 
     @Test
     fun reportsUndefinedStepsAndSnippet() {
-        val registry = steps<World> {
-            Given("I have {int} items") { _: Int -> }
-        }
-        val feature = GherkinParser.parse(
-            """
-            Feature: Counting
-              Scenario: Add
-                Given I have 1 items
-                When I add 2
-            """.trimIndent(),
-        )
+        val registry =
+            steps<World> {
+                Given("I have {int} items") { _: Int -> }
+            }
+        val feature =
+            GherkinParser.parse(
+                """
+                Feature: Counting
+                  Scenario: Add
+                    Given I have 1 items
+                    When I add 2
+                """
+                    .trimIndent(),
+            )
         // The feature uses concrete values; the registry uses expressions.
         val reporter = DryRunReporter(registry)
         val undefined = reporter.undefinedSteps(feature)

@@ -31,10 +31,11 @@ public class KornichonParserDefinition : ParserDefinition {
 
     override fun getStringLiteralElements(): TokenSet = TokenSet.EMPTY
 
-    override fun createElement(node: ASTNode): PsiElement = when (node.elementType) {
-        KornichonElementTypes.STEP -> KornichonStep(node)
-        else -> com.intellij.extapi.psi.ASTWrapperPsiElement(node)
-    }
+    override fun createElement(node: ASTNode): PsiElement =
+        when (node.elementType) {
+            KornichonElementTypes.STEP -> KornichonStep(node)
+            else -> com.intellij.extapi.psi.ASTWrapperPsiElement(node)
+        }
 
     override fun createFile(viewProvider: FileViewProvider): PsiFile = KornichonFile(viewProvider)
 

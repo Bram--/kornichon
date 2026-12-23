@@ -1,10 +1,10 @@
 package org.audux.kornichon.samples.login
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import org.audux.kornichon.compose.ComposeWorld
 import org.audux.kornichon.compose.composeSteps
 
 /**
@@ -12,19 +12,22 @@ import org.audux.kornichon.compose.composeSteps
  *
  * The `{user}` parameter type is also user-defined: it resolves a name to a known user.
  */
+@OptIn(ExperimentalTestApi::class)
 val loginSteps = composeSteps {
     parameterType("user", "[A-Z][a-z]+") { Fixtures.user(it) }
 
     Given("the login screen is shown") {
         composeTest.setContent {
-            LoginScreen(onSignIn = { email, password ->
-                val user = Fixtures.user(email)
-                if (user != null && Fixtures.passwordFor(user) == password) {
-                    "Welcome, $user"
-                } else {
-                    null
-                }
-            })
+            LoginScreen(
+                onSignIn = { email, password ->
+                    val user = Fixtures.user(email)
+                    if (user != null && Fixtures.passwordFor(user) == password) {
+                        "Welcome, $user"
+                    } else {
+                        null
+                    }
+                },
+            )
         }
     }
 

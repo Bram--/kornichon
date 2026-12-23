@@ -1,5 +1,6 @@
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.ktfmt)
 }
 
 group = "org.audux.kornichon.buildlogic"
@@ -15,6 +16,17 @@ kotlin {
     }
 }
 
+ktfmt {
+    kotlinLangStyle()
+    removeUnusedImports.set(true)
+}
+
+tasks
+    .matching { it.name == "check" }
+    .configureEach {
+        dependsOn("ktfmtCheck")
+    }
+
 dependencies {
     implementation(libs.kotlin.gradle.plugin)
     implementation(libs.android.gradle.plugin)
@@ -23,25 +35,39 @@ dependencies {
     implementation(libs.vanniktech.maven.publish)
     implementation(libs.binary.compatibility.validator)
     implementation(libs.intellij.platform.gradle.plugin)
+    implementation(libs.ktfmt.gradle.plugin)
+    implementation(libs.sonarqube.gradle.plugin)
 }
 
 gradlePlugin {
     plugins {
         register("kmpLibrary") {
             id = "kornichon.kmp-library"
-            implementationClass = "org.audux.kornichon.buildlogic.KornichonKmpLibraryConventionPlugin"
+            implementationClass =
+                "org.audux.kornichon.buildlogic.KornichonKmpLibraryConventionPlugin"
         }
         register("composeLibrary") {
             id = "kornichon.compose-library"
-            implementationClass = "org.audux.kornichon.buildlogic.KornichonComposeLibraryConventionPlugin"
+            implementationClass =
+                "org.audux.kornichon.buildlogic.KornichonComposeLibraryConventionPlugin"
         }
         register("publishing") {
             id = "kornichon.publishing"
-            implementationClass = "org.audux.kornichon.buildlogic.KornichonPublishingConventionPlugin"
+            implementationClass =
+                "org.audux.kornichon.buildlogic.KornichonPublishingConventionPlugin"
         }
         register("intellijPlugin") {
             id = "kornichon.intellij-plugin"
-            implementationClass = "org.audux.kornichon.buildlogic.KornichonIntellijPluginConventionPlugin"
+            implementationClass =
+                "org.audux.kornichon.buildlogic.KornichonIntellijPluginConventionPlugin"
+        }
+        register("ktfmt") {
+            id = "kornichon.ktfmt"
+            implementationClass = "org.audux.kornichon.buildlogic.KornichonKtfmtConventionPlugin"
+        }
+        register("sonar") {
+            id = "kornichon.sonar"
+            implementationClass = "org.audux.kornichon.buildlogic.KornichonSonarConventionPlugin"
         }
     }
 }

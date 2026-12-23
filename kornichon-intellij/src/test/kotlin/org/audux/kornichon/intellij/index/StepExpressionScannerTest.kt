@@ -17,13 +17,15 @@ class StepExpressionScannerTest {
 
     @Test
     fun `extracts every step keyword`() {
-        val source = """
+        val source =
+            """
             Given("a given")
             When("a when")
             Then("a then")
             And("an and")
             But("a but")
-        """.trimIndent()
+            """
+                .trimIndent()
         assertEquals(
             listOf("a given", "a when", "a then", "an and", "a but"),
             StepExpressionScanner.extract(source),
@@ -38,7 +40,10 @@ class StepExpressionScannerTest {
 
     @Test
     fun `normalises case and surrounding whitespace`() {
-        assertEquals("i have {int} items", StepExpressionScanner.normalise("  I Have {int} Items  "))
+        assertEquals(
+            "i have {int} items",
+            StepExpressionScanner.normalise("  I Have {int} Items  "),
+        )
     }
 
     /**
@@ -52,6 +57,9 @@ class StepExpressionScannerTest {
         val source = """val steps = steps<World> { Given("I have {int} items") { } }"""
         val match = StepExpressionScanner.findAll(source).single()
         assertEquals("I have {int} items", match.expression)
-        assertEquals("I have {int} items", source.substring(match.offset, match.offset + match.expression.length))
+        assertEquals(
+            "I have {int} items",
+            source.substring(match.offset, match.offset + match.expression.length),
+        )
     }
 }

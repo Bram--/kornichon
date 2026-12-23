@@ -1,11 +1,11 @@
 package org.audux.kornichon.samples.login
 
-import org.audux.kornichon.ScenarioStatus
-import org.audux.kornichon.compose.ComposeScenarioRunner
-import org.audux.kornichon.expressions.gherkin.GherkinParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.audux.kornichon.ScenarioStatus
+import org.audux.kornichon.compose.ComposeScenarioRunner
+import org.audux.kornichon.expressions.gherkin.GherkinParser
 
 class LoginFeatureTest : SampleComposeTestBase() {
     @Test
