@@ -55,6 +55,7 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 | `samples/login/` | Example consumer with **user-defined** steps. Not published. |
 | `*/api/` | Committed ABI dumps. Don't hand-edit. |
 | `kotlin-js-store/` | Yarn lock file(s) for Wasm tests. Commit; don't delete. |
+| `gradle/verification-metadata.xml` | Gradle dependency verification checksums. Commit; regenerate when dependencies change. |
 | `.editorconfig` | IDE formatting aligned with ktfmt's KotlinLang style |
 | `sonar-project.properties` | SonarQube/SonarCloud analysis configuration, loaded by `kornichon.sonar` |
 | `.github/workflows/` | `ci.yml` (PRs), `publish.yml` (tags, macOS only), `sonar.yml` (SonarQube analysis) |
@@ -86,6 +87,7 @@ Always use the wrapper (`./gradlew`). Prefer module-scoped tasks while iterating
 | Check formatting | `./gradlew ktfmtCheck` |
 | Format all Kotlin sources | `./gradlew ktfmtFormat` |
 | SonarQube analysis (needs `SONAR_TOKEN`) | `./gradlew sonar` |
+| Update dependency verification metadata | `./gradlew --write-verification-metadata sha256 build allTests` |
 | Update Wasm Yarn lock | `./gradlew kotlinWasmUpgradeYarnLock` |
 | Publish locally | `./gradlew publishToMavenLocal` |
 | Sample against published artifacts | `./gradlew publishToMavenLocal && ./gradlew -Pkornichon.sample.useMavenLocal=true :samples:login:allTests` |
@@ -167,6 +169,12 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
 - **Parameter types are resolved after all glue is loaded.** Don't reintroduce order-dependent
   registration; the IDE plugin depends on that behaviour.
 - **Step expressions must be string literals** (no templates). The IDE plugin indexes them statically.
+- **Dependency verification is enabled.** `gradle/verification-metadata.xml` pins SHA-256 checksums
+  for every resolved artifact. After a dependency bump, regenerate it with
+  `./gradlew --write-verification-metadata sha256 build allTests` (plus `verifyPlugin`,
+  `publishToMavenLocal` and the sample in `useMavenLocal` mode if those resolve new artifacts).
+  The file is generated on macOS, so it also carries the Linux CI artifacts for Node.js, Binaryen,
+  the IntelliJ IDE and Kotlin/Native; keep those entries when regenerating. Don't delete the file.
 - **Wasm Yarn lock mismatch** after a Kotlin or npm dependency bump: run the upgrade task above.
   Don't delete `kotlin-js-store/`.
 - **Compose Multiplatform requires a recent compileSdk.** The convention plugin pins the minor API

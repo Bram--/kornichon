@@ -12,9 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `kornichon-intellij`: bumped the plugin version to `0.2.0`. The module now reads `pluginVersion`
   from its own `gradle.properties` explicitly, because the IntelliJ Platform Gradle Plugin resolves
   the property from the root project and otherwise left the version at the default.
+- CI: GitHub Actions in `ci.yml`, `publish.yml` and `sonar.yml` are pinned to full commit SHAs
+  instead of mutable version tags.
 
 ### Added
 
+- Build: Gradle dependency verification via `gradle/verification-metadata.xml` (SHA-256 checksums
+  for all resolved dependencies, including the Linux and macOS CI artifacts), so tampered or
+  unexpected artifacts fail the build.
 - Build: ktfmt formatting via the `kornichon.ktfmt` convention plugin (`./gradlew ktfmtFormat` /
   `ktfmtCheck`), with `.editorconfig` aligned to the KotlinLang style. `ktfmtCheck` runs as part
   of `check`.
