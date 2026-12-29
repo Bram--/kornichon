@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `kornichon-core`: Cucumber-style `ConsoleReporter` and per-step results (`StepResult`,
+  `StepStatus`, `ScenarioResult.steps`, `ScenarioResult.tags`). `ConsoleReporter` implements
+  `StreamingReporter`, so scenarios and steps are printed as they run. `ScenarioRunner.run` and
+  `ComposeScenarioRunner.run` accept an optional `Reporter`; the sample uses `ConsoleReporter` and
+  the `kornichon.kmp-library` convention plugin enables `testLogging.showStandardStreams` so the
+  report appears in Gradle's console output.
 - Build: Gradle dependency verification via `gradle/verification-metadata.xml` (SHA-256 checksums
   for all resolved dependencies, including the Linux and macOS CI artifacts), so tampered or
   unexpected artifacts fail the build.

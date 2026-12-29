@@ -4,10 +4,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.test.TestResult
+import org.audux.kornichon.Reporter
 import org.audux.kornichon.ScenarioResult
-import org.audux.kornichon.ScenarioStatus
 import org.audux.kornichon.StepRegistry
+import org.audux.kornichon.StepResult
+import org.audux.kornichon.StepStatus
+import org.audux.kornichon.StreamingReporter
 import org.audux.kornichon.TagFilter
+import org.audux.kornichon.executeScenario
 import org.audux.kornichon.expressions.gherkin.Feature
 import org.audux.kornichon.expressions.gherkin.Scenario
 import org.audux.kornichon.expressions.gherkin.ScenarioOutline
@@ -59,6 +63,9 @@ public class ComposeScenarioRunner(
      *
      * @param feature the parsed feature.
      * @param tagFilter the tag filter; defaults to [TagFilter.all].
+     * @param reporter optional reporter that receives the scenario results. A [StreamingReporter]
+     *   receives events as each scenario and step finishes; other reporters receive the results
+     *   once every scenario has finished.
      * @param onResults called with the per-scenario results once every scenario has finished.
      * @return a [TestResult] that completes when every scenario and [onResults] have finished.
      */
@@ -66,22 +73,36 @@ public class ComposeScenarioRunner(
     public fun run(
         feature: Feature,
         tagFilter: TagFilter = TagFilter.all,
+        reporter: Reporter? = null,
         onResults: (List<ScenarioResult>) -> Unit,
     ): TestResult {
         registry.freeze()
+        val streaming = reporter as? StreamingReporter
         val scenarios = buildList {
             addAll(feature.scenarios)
             feature.outlines.forEach { outline -> addAll(expandOutline(outline)) }
         }
         val results = mutableListOf<ScenarioResult>()
         var chain = resolvedTestResult()
+        if (streaming != null) {
+            chain = chain.thenRun {
+                streaming.onFeatureStart(feature)
+                resolvedTestResult()
+            }
+        }
         scenarios.forEach { scenario ->
             chain = chain.thenRun {
-                runScenario(scenario, tagFilter) { result -> results += result }
+                runScenario(scenario, tagFilter, streaming) { result -> results += result }
             }
         }
         return chain.thenRun {
-            onResults(results.toList())
+            val snapshot = results.toList()
+            if (streaming != null) {
+                streaming.onFeatureFinish(feature, snapshot)
+            } else {
+                reporter?.report(feature, snapshot)
+            }
+            onResults(snapshot)
             resolvedTestResult()
         }
     }
@@ -90,23 +111,30 @@ public class ComposeScenarioRunner(
     private fun runScenario(
         scenario: Scenario,
         tagFilter: TagFilter,
+        reporter: StreamingReporter?,
         onResult: (ScenarioResult) -> Unit,
     ): TestResult {
+        reporter?.onScenarioStart(scenario)
         if (!tagFilter.matches(scenario.tags.toSet())) {
-            onResult(ScenarioResult(scenario.name, ScenarioStatus.SKIPPED))
+            val steps = scenario.steps.map { StepResult(it.keyword, it.text, StepStatus.SKIPPED) }
+            steps.forEach { reporter?.onStepResult(it) }
+            val result = ScenarioResult.fromSteps(scenario.name, steps, scenario.tags)
+            reporter?.onScenarioResult(result)
+            onResult(result)
             return resolvedTestResult()
         }
-        var result = ScenarioResult(scenario.name, ScenarioStatus.PASSED)
+        var result = ScenarioResult.fromSteps(scenario.name, emptyList(), scenario.tags)
         return runComposeUiTest {
             val world = ComposeWorld()
             world.bind(this)
             try {
-                result = executeSteps(scenario, world)
+                result = executeSteps(scenario, world) { step -> reporter?.onStepResult(step) }
             } finally {
                 world.unbind()
             }
         }
             .thenRun {
+                reporter?.onScenarioResult(result)
                 onResult(result)
                 resolvedTestResult()
             }
@@ -118,34 +146,11 @@ public class ComposeScenarioRunner(
      * Kept separate from [runScenario] so the step-matching logic can be tested without a Compose
      * UI test environment.
      */
-    internal fun executeSteps(scenario: Scenario, world: ComposeWorld): ScenarioResult {
-        var result = ScenarioResult(scenario.name, ScenarioStatus.PASSED)
-        scenario.steps.forEach { step ->
-            val match = registry.find(step.text)
-            if (match == null) {
-                result =
-                    ScenarioResult(
-                        scenario.name,
-                        ScenarioStatus.UNDEFINED,
-                        failingStep = step.text,
-                    )
-                return@forEach
-            }
-            try {
-                match.first.body(world, match.second)
-            } catch (error: Throwable) {
-                result =
-                    ScenarioResult(
-                        scenario.name,
-                        ScenarioStatus.FAILED,
-                        failingStep = step.text,
-                        error = error,
-                    )
-                return@forEach
-            }
-        }
-        return result
-    }
+    internal fun executeSteps(
+        scenario: Scenario,
+        world: ComposeWorld,
+        onStep: (StepResult) -> Unit = {},
+    ): ScenarioResult = executeScenario(scenario, registry, world, onStep = onStep)
 
     internal fun expandOutline(outline: ScenarioOutline): List<Scenario> =
         outline.examples.map { row ->

@@ -2,8 +2,12 @@ package org.audux.kornichon
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.audux.kornichon.expressions.gherkin.Feature
 import org.audux.kornichon.expressions.gherkin.GherkinParser
+import org.audux.kornichon.expressions.gherkin.Scenario
+import org.audux.kornichon.expressions.gherkin.StepKeyword
 
 class ScenarioRunnerTest {
     private class World {
@@ -82,5 +86,126 @@ class ScenarioRunnerTest {
         val runner = ScenarioRunner(failing) { World() }
         val result = runner.run(feature)
         assertTrue(result.scenarios.any { it.status == ScenarioStatus.FAILED })
+    }
+
+    @Test
+    fun recordsPerStepResults() {
+        val runner = ScenarioRunner(registry()) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"))
+        val scenario = result.scenarios.single { it.name == "Add one" }
+        assertEquals(ScenarioStatus.PASSED, scenario.status)
+        assertEquals(listOf("fast"), scenario.tags)
+        assertEquals(
+            listOf(
+                StepResult(StepKeyword.GIVEN, "I have 0 items", StepStatus.PASSED),
+                StepResult(StepKeyword.WHEN, "I add 1", StepStatus.PASSED),
+                StepResult(StepKeyword.THEN, "I have 1 items", StepStatus.PASSED),
+            ),
+            scenario.steps,
+        )
+    }
+
+    @Test
+    fun recordsSkippedStepsAfterFailure() {
+        val failing =
+            steps<World> {
+                Given("I have {int} items") { _: Int -> }
+                When("I add {int}") { _: Int -> error("boom") }
+                Then("I have {int} items") { _: Int -> }
+            }
+        val runner = ScenarioRunner(failing) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"))
+        val scenario = result.scenarios.single { it.name == "Add one" }
+        assertEquals(ScenarioStatus.FAILED, scenario.status)
+        assertEquals(
+            listOf(StepStatus.PASSED, StepStatus.FAILED, StepStatus.SKIPPED),
+            scenario.steps.map { it.status },
+        )
+        assertEquals("I add 1", scenario.failingStep)
+        assertNotNull(scenario.error)
+    }
+
+    @Test
+    fun recordsUndefinedStepAndSkipsTheRest() {
+        val runner = ScenarioRunner(steps<World> {}) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"))
+        val scenario = result.scenarios.single { it.name == "Add one" }
+        assertEquals(ScenarioStatus.UNDEFINED, scenario.status)
+        assertEquals(
+            listOf(StepStatus.UNDEFINED, StepStatus.SKIPPED, StepStatus.SKIPPED),
+            scenario.steps.map { it.status },
+        )
+        assertEquals("I have 0 items", scenario.failingStep)
+    }
+
+    @Test
+    fun recordsSkippedScenarioSteps() {
+        val runner = ScenarioRunner(registry()) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"))
+        val skipped = result.scenarios.filter { it.status == ScenarioStatus.SKIPPED }
+        assertTrue(skipped.isNotEmpty())
+        assertTrue(
+            skipped.all { scenario -> scenario.steps.all { it.status == StepStatus.SKIPPED } },
+        )
+    }
+
+    @Test
+    fun reportsResultsToReporter() {
+        var reported: List<ScenarioResult>? = null
+        val runner = ScenarioRunner(registry()) { World() }
+        val result = runner.run(feature, reporter = Reporter { _, results -> reported = results })
+        assertEquals(result.scenarios, reported)
+    }
+
+    @Test
+    fun streamsEventsToStreamingReporter() {
+        val simple =
+            GherkinParser.parse(
+                """
+                Feature: Simple
+                  Scenario: One
+                    Given I have 0 items
+                """
+                    .trimIndent(),
+            )
+        val events = mutableListOf<String>()
+        val reporter =
+            object : StreamingReporter {
+                override fun report(feature: Feature, results: List<ScenarioResult>) {
+                    events += "batch"
+                }
+
+                override fun onFeatureStart(feature: Feature) {
+                    events += "feature:${feature.name}"
+                }
+
+                override fun onScenarioStart(scenario: Scenario) {
+                    events += "scenario:${scenario.name}"
+                }
+
+                override fun onStepResult(step: StepResult) {
+                    events += "step:${step.text}:${step.status}"
+                }
+
+                override fun onScenarioResult(result: ScenarioResult) {
+                    events += "result:${result.name}:${result.status}"
+                }
+
+                override fun onFeatureFinish(feature: Feature, results: List<ScenarioResult>) {
+                    events += "finish:${results.size}"
+                }
+            }
+        val runner = ScenarioRunner(registry()) { World() }
+        runner.run(simple, reporter = reporter)
+        assertEquals(
+            listOf(
+                "feature:Simple",
+                "scenario:One",
+                "step:I have 0 items:PASSED",
+                "result:One:PASSED",
+                "finish:1",
+            ),
+            events,
+        )
     }
 }

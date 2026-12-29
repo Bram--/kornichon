@@ -90,6 +90,67 @@ Native the scenarios run synchronously and the callback runs before `run` return
 `runComposeUiTest` is asynchronous, so return the `TestResult` from the test function and assert
 inside the callback.
 
+### Console output
+
+`kornichon-core` ships a Cucumber-style console reporter. Pass `ConsoleReporter` to the runner to
+print the feature, its scenarios and every step in green/red:
+
+```kotlin
+val result = ScenarioRunner(authSteps) { AppWorld() }.run(
+    feature,
+    reporter = ConsoleReporter(),
+)
+```
+
+For Compose tests, pass it to `ComposeScenarioRunner.run`:
+
+```kotlin
+return ComposeScenarioRunner(steps).run(feature, reporter = ConsoleReporter()) { results ->
+    check(results.all { it.status == ScenarioStatus.PASSED }) { results }
+}
+```
+
+The report looks like this:
+
+```text
+@login
+Feature: Signing in
+
+  @happy
+  Scenario: Sign in with valid credentials
+    ✔ Given the login screen is shown
+    ✔ When I enter the email "Alice"
+    ✔ And I enter the password "wonderland"
+    ✔ And I submit the form
+    ✔ Then I see the greeting "Welcome, Alice"
+
+4 scenarios (4 passed)
+```
+
+`ConsoleReporter` implements `StreamingReporter`, so the runners call it as each scenario and step
+finishes and the report appears progressively while the test runs.
+
+Gradle captures test standard output by default. Enable standard streams on the test tasks to see
+the report in the console:
+
+```kotlin
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "failed", "skipped")
+        showStandardStreams = true
+        exceptionFormat = TestExceptionFormat.FULL
+    }
+}
+```
+
+Gradle skips test tasks that are up to date, so the report is only printed when the tests actually
+run. Use `--rerun` (for example `./gradlew :samples:login:testAndroidHostTest --rerun`) to force
+the test task to run again without recompiling everything.
+
+Pass `ConsoleReporter(color = false)` when ANSI colours are not wanted (for example in plain CI
+logs). `ScenarioResult.steps` exposes the per-step `StepResult`s if you want to build your own
+reporter.
+
 ## Supported targets
 
 | Module | Android | iOS (`iosArm64`, `iosSimulatorArm64`) | wasmJs (browser) | JVM |

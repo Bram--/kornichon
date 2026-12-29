@@ -19,6 +19,31 @@ final enum class org.audux.kornichon/ScenarioStatus : kotlin/Enum<org.audux.korn
     final fun values(): kotlin/Array<org.audux.kornichon/ScenarioStatus> // org.audux.kornichon/ScenarioStatus.values|values#static(){}[0]
 }
 
+final enum class org.audux.kornichon/StepStatus : kotlin/Enum<org.audux.kornichon/StepStatus> { // org.audux.kornichon/StepStatus|null[0]
+    enum entry FAILED // org.audux.kornichon/StepStatus.FAILED|null[0]
+    enum entry PASSED // org.audux.kornichon/StepStatus.PASSED|null[0]
+    enum entry SKIPPED // org.audux.kornichon/StepStatus.SKIPPED|null[0]
+    enum entry UNDEFINED // org.audux.kornichon/StepStatus.UNDEFINED|null[0]
+
+    final val entries // org.audux.kornichon/StepStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<org.audux.kornichon/StepStatus> // org.audux.kornichon/StepStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): org.audux.kornichon/StepStatus // org.audux.kornichon/StepStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<org.audux.kornichon/StepStatus> // org.audux.kornichon/StepStatus.values|values#static(){}[0]
+}
+
+abstract fun interface org.audux.kornichon/Reporter { // org.audux.kornichon/Reporter|null[0]
+    abstract fun report(org.audux.kornichon.expressions.gherkin/Feature, kotlin.collections/List<org.audux.kornichon/ScenarioResult>) // org.audux.kornichon/Reporter.report|report(org.audux.kornichon.expressions.gherkin.Feature;kotlin.collections.List<org.audux.kornichon.ScenarioResult>){}[0]
+}
+
+abstract interface org.audux.kornichon/StreamingReporter : org.audux.kornichon/Reporter { // org.audux.kornichon/StreamingReporter|null[0]
+    open fun onFeatureFinish(org.audux.kornichon.expressions.gherkin/Feature, kotlin.collections/List<org.audux.kornichon/ScenarioResult>) // org.audux.kornichon/StreamingReporter.onFeatureFinish|onFeatureFinish(org.audux.kornichon.expressions.gherkin.Feature;kotlin.collections.List<org.audux.kornichon.ScenarioResult>){}[0]
+    open fun onFeatureStart(org.audux.kornichon.expressions.gherkin/Feature) // org.audux.kornichon/StreamingReporter.onFeatureStart|onFeatureStart(org.audux.kornichon.expressions.gherkin.Feature){}[0]
+    open fun onScenarioResult(org.audux.kornichon/ScenarioResult) // org.audux.kornichon/StreamingReporter.onScenarioResult|onScenarioResult(org.audux.kornichon.ScenarioResult){}[0]
+    open fun onScenarioStart(org.audux.kornichon.expressions.gherkin/Scenario) // org.audux.kornichon/StreamingReporter.onScenarioStart|onScenarioStart(org.audux.kornichon.expressions.gherkin.Scenario){}[0]
+    open fun onStepResult(org.audux.kornichon/StepResult) // org.audux.kornichon/StreamingReporter.onStepResult|onStepResult(org.audux.kornichon.StepResult){}[0]
+}
+
 final class <#A: kotlin/Any> org.audux.kornichon/DryRunReporter { // org.audux.kornichon/DryRunReporter|null[0]
     constructor <init>(org.audux.kornichon/StepRegistry<#A>) // org.audux.kornichon/DryRunReporter.<init>|<init>(org.audux.kornichon.StepRegistry<1:0>){}[0]
 
@@ -29,7 +54,7 @@ final class <#A: kotlin/Any> org.audux.kornichon/DryRunReporter { // org.audux.k
 final class <#A: kotlin/Any> org.audux.kornichon/ScenarioRunner { // org.audux.kornichon/ScenarioRunner|null[0]
     constructor <init>(org.audux.kornichon/StepRegistry<#A>, kotlin/Function0<#A>) // org.audux.kornichon/ScenarioRunner.<init>|<init>(org.audux.kornichon.StepRegistry<1:0>;kotlin.Function0<1:0>){}[0]
 
-    final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., kotlin/Boolean = ...): org.audux.kornichon/FeatureResult // org.audux.kornichon/ScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;kotlin.Boolean){}[0]
+    final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., kotlin/Boolean = ..., org.audux.kornichon/Reporter? = ...): org.audux.kornichon/FeatureResult // org.audux.kornichon/ScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;kotlin.Boolean;org.audux.kornichon.Reporter?){}[0]
 }
 
 final class <#A: kotlin/Any> org.audux.kornichon/StepDefinition { // org.audux.kornichon/StepDefinition|null[0]
@@ -68,6 +93,17 @@ final class <#A: kotlin/Any> org.audux.kornichon/StepsScope { // org.audux.korni
     final fun parameterType(kotlin/String, kotlin/String, kotlin/Function1<kotlin/String, kotlin/Any?>) // org.audux.kornichon/StepsScope.parameterType|parameterType(kotlin.String;kotlin.String;kotlin.Function1<kotlin.String,kotlin.Any?>){}[0]
 }
 
+final class org.audux.kornichon/ConsoleReporter : org.audux.kornichon/StreamingReporter { // org.audux.kornichon/ConsoleReporter|null[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // org.audux.kornichon/ConsoleReporter.<init>|<init>(kotlin.Boolean;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final fun onFeatureFinish(org.audux.kornichon.expressions.gherkin/Feature, kotlin.collections/List<org.audux.kornichon/ScenarioResult>) // org.audux.kornichon/ConsoleReporter.onFeatureFinish|onFeatureFinish(org.audux.kornichon.expressions.gherkin.Feature;kotlin.collections.List<org.audux.kornichon.ScenarioResult>){}[0]
+    final fun onFeatureStart(org.audux.kornichon.expressions.gherkin/Feature) // org.audux.kornichon/ConsoleReporter.onFeatureStart|onFeatureStart(org.audux.kornichon.expressions.gherkin.Feature){}[0]
+    final fun onScenarioStart(org.audux.kornichon.expressions.gherkin/Scenario) // org.audux.kornichon/ConsoleReporter.onScenarioStart|onScenarioStart(org.audux.kornichon.expressions.gherkin.Scenario){}[0]
+    final fun onStepResult(org.audux.kornichon/StepResult) // org.audux.kornichon/ConsoleReporter.onStepResult|onStepResult(org.audux.kornichon.StepResult){}[0]
+    final fun report(org.audux.kornichon.expressions.gherkin/Feature, kotlin.collections/List<org.audux.kornichon/ScenarioResult>) // org.audux.kornichon/ConsoleReporter.report|report(org.audux.kornichon.expressions.gherkin.Feature;kotlin.collections.List<org.audux.kornichon.ScenarioResult>){}[0]
+    final fun report(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/FeatureResult) // org.audux.kornichon/ConsoleReporter.report|report(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.FeatureResult){}[0]
+}
+
 final class org.audux.kornichon/FeatureResult { // org.audux.kornichon/FeatureResult|null[0]
     constructor <init>(kotlin/String, kotlin.collections/List<org.audux.kornichon/ScenarioResult>) // org.audux.kornichon/FeatureResult.<init>|<init>(kotlin.String;kotlin.collections.List<org.audux.kornichon.ScenarioResult>){}[0]
 
@@ -87,7 +123,7 @@ final class org.audux.kornichon/FeatureResult { // org.audux.kornichon/FeatureRe
 }
 
 final class org.audux.kornichon/ScenarioResult { // org.audux.kornichon/ScenarioResult|null[0]
-    constructor <init>(kotlin/String, org.audux.kornichon/ScenarioStatus, kotlin/String? = ..., kotlin/Throwable? = ...) // org.audux.kornichon/ScenarioResult.<init>|<init>(kotlin.String;org.audux.kornichon.ScenarioStatus;kotlin.String?;kotlin.Throwable?){}[0]
+    constructor <init>(kotlin/String, org.audux.kornichon/ScenarioStatus, kotlin/String? = ..., kotlin/Throwable? = ..., kotlin.collections/List<org.audux.kornichon/StepResult> = ..., kotlin.collections/List<kotlin/String> = ...) // org.audux.kornichon/ScenarioResult.<init>|<init>(kotlin.String;org.audux.kornichon.ScenarioStatus;kotlin.String?;kotlin.Throwable?;kotlin.collections.List<org.audux.kornichon.StepResult>;kotlin.collections.List<kotlin.String>){}[0]
 
     final val error // org.audux.kornichon/ScenarioResult.error|{}error[0]
         final fun <get-error>(): kotlin/Throwable? // org.audux.kornichon/ScenarioResult.error.<get-error>|<get-error>(){}[0]
@@ -97,15 +133,47 @@ final class org.audux.kornichon/ScenarioResult { // org.audux.kornichon/Scenario
         final fun <get-name>(): kotlin/String // org.audux.kornichon/ScenarioResult.name.<get-name>|<get-name>(){}[0]
     final val status // org.audux.kornichon/ScenarioResult.status|{}status[0]
         final fun <get-status>(): org.audux.kornichon/ScenarioStatus // org.audux.kornichon/ScenarioResult.status.<get-status>|<get-status>(){}[0]
+    final val steps // org.audux.kornichon/ScenarioResult.steps|{}steps[0]
+        final fun <get-steps>(): kotlin.collections/List<org.audux.kornichon/StepResult> // org.audux.kornichon/ScenarioResult.steps.<get-steps>|<get-steps>(){}[0]
+    final val tags // org.audux.kornichon/ScenarioResult.tags|{}tags[0]
+        final fun <get-tags>(): kotlin.collections/List<kotlin/String> // org.audux.kornichon/ScenarioResult.tags.<get-tags>|<get-tags>(){}[0]
 
     final fun component1(): kotlin/String // org.audux.kornichon/ScenarioResult.component1|component1(){}[0]
     final fun component2(): org.audux.kornichon/ScenarioStatus // org.audux.kornichon/ScenarioResult.component2|component2(){}[0]
     final fun component3(): kotlin/String? // org.audux.kornichon/ScenarioResult.component3|component3(){}[0]
     final fun component4(): kotlin/Throwable? // org.audux.kornichon/ScenarioResult.component4|component4(){}[0]
-    final fun copy(kotlin/String = ..., org.audux.kornichon/ScenarioStatus = ..., kotlin/String? = ..., kotlin/Throwable? = ...): org.audux.kornichon/ScenarioResult // org.audux.kornichon/ScenarioResult.copy|copy(kotlin.String;org.audux.kornichon.ScenarioStatus;kotlin.String?;kotlin.Throwable?){}[0]
+    final fun component5(): kotlin.collections/List<org.audux.kornichon/StepResult> // org.audux.kornichon/ScenarioResult.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<kotlin/String> // org.audux.kornichon/ScenarioResult.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., org.audux.kornichon/ScenarioStatus = ..., kotlin/String? = ..., kotlin/Throwable? = ..., kotlin.collections/List<org.audux.kornichon/StepResult> = ..., kotlin.collections/List<kotlin/String> = ...): org.audux.kornichon/ScenarioResult // org.audux.kornichon/ScenarioResult.copy|copy(kotlin.String;org.audux.kornichon.ScenarioStatus;kotlin.String?;kotlin.Throwable?;kotlin.collections.List<org.audux.kornichon.StepResult>;kotlin.collections.List<kotlin.String>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon/ScenarioResult.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // org.audux.kornichon/ScenarioResult.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // org.audux.kornichon/ScenarioResult.toString|toString(){}[0]
+
+    final object Companion { // org.audux.kornichon/ScenarioResult.Companion|null[0]
+        final fun fromSteps(kotlin/String, kotlin.collections/List<org.audux.kornichon/StepResult>, kotlin.collections/List<kotlin/String> = ...): org.audux.kornichon/ScenarioResult // org.audux.kornichon/ScenarioResult.Companion.fromSteps|fromSteps(kotlin.String;kotlin.collections.List<org.audux.kornichon.StepResult>;kotlin.collections.List<kotlin.String>){}[0]
+    }
+}
+
+final class org.audux.kornichon/StepResult { // org.audux.kornichon/StepResult|null[0]
+    constructor <init>(org.audux.kornichon.expressions.gherkin/StepKeyword, kotlin/String, org.audux.kornichon/StepStatus, kotlin/Throwable? = ...) // org.audux.kornichon/StepResult.<init>|<init>(org.audux.kornichon.expressions.gherkin.StepKeyword;kotlin.String;org.audux.kornichon.StepStatus;kotlin.Throwable?){}[0]
+
+    final val error // org.audux.kornichon/StepResult.error|{}error[0]
+        final fun <get-error>(): kotlin/Throwable? // org.audux.kornichon/StepResult.error.<get-error>|<get-error>(){}[0]
+    final val keyword // org.audux.kornichon/StepResult.keyword|{}keyword[0]
+        final fun <get-keyword>(): org.audux.kornichon.expressions.gherkin/StepKeyword // org.audux.kornichon/StepResult.keyword.<get-keyword>|<get-keyword>(){}[0]
+    final val status // org.audux.kornichon/StepResult.status|{}status[0]
+        final fun <get-status>(): org.audux.kornichon/StepStatus // org.audux.kornichon/StepResult.status.<get-status>|<get-status>(){}[0]
+    final val text // org.audux.kornichon/StepResult.text|{}text[0]
+        final fun <get-text>(): kotlin/String // org.audux.kornichon/StepResult.text.<get-text>|<get-text>(){}[0]
+
+    final fun component1(): org.audux.kornichon.expressions.gherkin/StepKeyword // org.audux.kornichon/StepResult.component1|component1(){}[0]
+    final fun component2(): kotlin/String // org.audux.kornichon/StepResult.component2|component2(){}[0]
+    final fun component3(): org.audux.kornichon/StepStatus // org.audux.kornichon/StepResult.component3|component3(){}[0]
+    final fun component4(): kotlin/Throwable? // org.audux.kornichon/StepResult.component4|component4(){}[0]
+    final fun copy(org.audux.kornichon.expressions.gherkin/StepKeyword = ..., kotlin/String = ..., org.audux.kornichon/StepStatus = ..., kotlin/Throwable? = ...): org.audux.kornichon/StepResult // org.audux.kornichon/StepResult.copy|copy(org.audux.kornichon.expressions.gherkin.StepKeyword;kotlin.String;org.audux.kornichon.StepStatus;kotlin.Throwable?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon/StepResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.audux.kornichon/StepResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon/StepResult.toString|toString(){}[0]
 }
 
 final class org.audux.kornichon/TagFilter { // org.audux.kornichon/TagFilter|null[0]
@@ -123,4 +191,5 @@ final class org.audux.kornichon/TagFilterException : kotlin/IllegalArgumentExcep
     constructor <init>(kotlin/String) // org.audux.kornichon/TagFilterException.<init>|<init>(kotlin.String){}[0]
 }
 
+final fun <#A: kotlin/Any> org.audux.kornichon/executeScenario(org.audux.kornichon.expressions.gherkin/Scenario, org.audux.kornichon/StepRegistry<#A>, #A, kotlin/Boolean = ..., kotlin/Function1<org.audux.kornichon/StepResult, kotlin/Unit> = ...): org.audux.kornichon/ScenarioResult // org.audux.kornichon/executeScenario|executeScenario(org.audux.kornichon.expressions.gherkin.Scenario;org.audux.kornichon.StepRegistry<0:0>;0:0;kotlin.Boolean;kotlin.Function1<org.audux.kornichon.StepResult,kotlin.Unit>){0§<kotlin.Any>}[0]
 final fun <#A: kotlin/Any> org.audux.kornichon/steps(kotlin/Function1<org.audux.kornichon/StepsScope<#A>, kotlin/Unit>): org.audux.kornichon/StepRegistry<#A> // org.audux.kornichon/steps|steps(kotlin.Function1<org.audux.kornichon.StepsScope<0:0>,kotlin.Unit>){0§<kotlin.Any>}[0]

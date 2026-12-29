@@ -49,7 +49,7 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 |---|---|
 | `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin`, `kornichon.ktfmt`, `kornichon.sonar` |
 | `kornichon-expressions/` | `org.audux.kornichon.expressions`: Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
-| `kornichon-core/` | `org.audux.kornichon`: `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run |
+| `kornichon-core/` | `org.audux.kornichon`: `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run, console reporter |
 | `kornichon-compose/` | `org.audux.kornichon.compose`: runs scenarios inside `runComposeUiTest` |
 | `kornichon-intellij/` | `org.audux.kornichon.intellij`: JVM-only IntelliJ Platform plugin (syntax highlighting, step-declaration navigation, gutter icon, completion, unresolved-step warning). **Not published.** |
 | `samples/login/` | Example consumer with **user-defined** steps. Not published. |
@@ -197,6 +197,10 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
 - **Compose UI tests need an `actual` per test target.** `ComposeTestBase` (and the sample's
   `SampleComposeTestBase`) have `actual`s in `androidHostTest` (Robolectric), `androidDeviceTest`,
   `iosTest` and `wasmJsTest`. Add a new `actual` when you add a target.
+- **Console reporter output needs `showStandardStreams`.** Gradle captures test stdout by default.
+  The `kornichon.kmp-library` convention plugin enables `testLogging.showStandardStreams` so
+  `ConsoleReporter` output appears in this repo; consumers must enable it in their own build (see
+  the README). `ConsoleReporter(color = false)` disables ANSI codes for plain CI logs.
 - **The Kotlin version must match the IDE's bundled Kotlin plugin.** Android Studio 2026.1 bundles
   a Kotlin 2.3.x plugin. If the build uses a newer Kotlin, the IDE reads the newer stdlib and
   reports "Some Kotlin runtime libraries has an unsupported binary format". Pinning

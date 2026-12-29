@@ -1,3 +1,16 @@
+public final class org/audux/kornichon/ConsoleReporter : org/audux/kornichon/StreamingReporter {
+	public fun <init> ()V
+	public fun <init> (ZLkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (ZLkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun onFeatureFinish (Lorg/audux/kornichon/expressions/gherkin/Feature;Ljava/util/List;)V
+	public fun onFeatureStart (Lorg/audux/kornichon/expressions/gherkin/Feature;)V
+	public fun onScenarioResult (Lorg/audux/kornichon/ScenarioResult;)V
+	public fun onScenarioStart (Lorg/audux/kornichon/expressions/gherkin/Scenario;)V
+	public fun onStepResult (Lorg/audux/kornichon/StepResult;)V
+	public fun report (Lorg/audux/kornichon/expressions/gherkin/Feature;Ljava/util/List;)V
+	public final fun report (Lorg/audux/kornichon/expressions/gherkin/Feature;Lorg/audux/kornichon/FeatureResult;)V
+}
+
 public final class org/audux/kornichon/DryRunReporter {
 	public fun <init> (Lorg/audux/kornichon/StepRegistry;)V
 	public final fun snippet (Lorg/audux/kornichon/expressions/gherkin/Feature;)Ljava/lang/String;
@@ -18,28 +31,47 @@ public final class org/audux/kornichon/FeatureResult {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class org/audux/kornichon/Reporter {
+	public abstract fun report (Lorg/audux/kornichon/expressions/gherkin/Feature;Ljava/util/List;)V
+}
+
+public final class org/audux/kornichon/ScenarioExecutionKt {
+	public static final fun executeScenario (Lorg/audux/kornichon/expressions/gherkin/Scenario;Lorg/audux/kornichon/StepRegistry;Ljava/lang/Object;ZLkotlin/jvm/functions/Function1;)Lorg/audux/kornichon/ScenarioResult;
+	public static synthetic fun executeScenario$default (Lorg/audux/kornichon/expressions/gherkin/Scenario;Lorg/audux/kornichon/StepRegistry;Ljava/lang/Object;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/audux/kornichon/ScenarioResult;
+}
+
 public final class org/audux/kornichon/ScenarioResult {
-	public fun <init> (Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;)V
-	public synthetic fun <init> (Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final field Companion Lorg/audux/kornichon/ScenarioResult$Companion;
+	public fun <init> (Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lorg/audux/kornichon/ScenarioStatus;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/Throwable;
-	public final fun copy (Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;)Lorg/audux/kornichon/ScenarioResult;
-	public static synthetic fun copy$default (Lorg/audux/kornichon/ScenarioResult;Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)Lorg/audux/kornichon/ScenarioResult;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;Ljava/util/List;Ljava/util/List;)Lorg/audux/kornichon/ScenarioResult;
+	public static synthetic fun copy$default (Lorg/audux/kornichon/ScenarioResult;Ljava/lang/String;Lorg/audux/kornichon/ScenarioStatus;Ljava/lang/String;Ljava/lang/Throwable;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lorg/audux/kornichon/ScenarioResult;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getError ()Ljava/lang/Throwable;
 	public final fun getFailingStep ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getStatus ()Lorg/audux/kornichon/ScenarioStatus;
+	public final fun getSteps ()Ljava/util/List;
+	public final fun getTags ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class org/audux/kornichon/ScenarioResult$Companion {
+	public final fun fromSteps (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lorg/audux/kornichon/ScenarioResult;
+	public static synthetic fun fromSteps$default (Lorg/audux/kornichon/ScenarioResult$Companion;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lorg/audux/kornichon/ScenarioResult;
+}
+
 public final class org/audux/kornichon/ScenarioRunner {
 	public fun <init> (Lorg/audux/kornichon/StepRegistry;Lkotlin/jvm/functions/Function0;)V
-	public final fun run (Lorg/audux/kornichon/expressions/gherkin/Feature;Lorg/audux/kornichon/TagFilter;Z)Lorg/audux/kornichon/FeatureResult;
-	public static synthetic fun run$default (Lorg/audux/kornichon/ScenarioRunner;Lorg/audux/kornichon/expressions/gherkin/Feature;Lorg/audux/kornichon/TagFilter;ZILjava/lang/Object;)Lorg/audux/kornichon/FeatureResult;
+	public final fun run (Lorg/audux/kornichon/expressions/gherkin/Feature;Lorg/audux/kornichon/TagFilter;ZLorg/audux/kornichon/Reporter;)Lorg/audux/kornichon/FeatureResult;
+	public static synthetic fun run$default (Lorg/audux/kornichon/ScenarioRunner;Lorg/audux/kornichon/expressions/gherkin/Feature;Lorg/audux/kornichon/TagFilter;ZLorg/audux/kornichon/Reporter;ILjava/lang/Object;)Lorg/audux/kornichon/FeatureResult;
 }
 
 public final class org/audux/kornichon/ScenarioStatus : java/lang/Enum {
@@ -68,6 +100,34 @@ public final class org/audux/kornichon/StepRegistry {
 	public final fun parameterTypes ()Ljava/util/Map;
 }
 
+public final class org/audux/kornichon/StepResult {
+	public fun <init> (Lorg/audux/kornichon/expressions/gherkin/StepKeyword;Ljava/lang/String;Lorg/audux/kornichon/StepStatus;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Lorg/audux/kornichon/expressions/gherkin/StepKeyword;Ljava/lang/String;Lorg/audux/kornichon/StepStatus;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/audux/kornichon/expressions/gherkin/StepKeyword;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lorg/audux/kornichon/StepStatus;
+	public final fun component4 ()Ljava/lang/Throwable;
+	public final fun copy (Lorg/audux/kornichon/expressions/gherkin/StepKeyword;Ljava/lang/String;Lorg/audux/kornichon/StepStatus;Ljava/lang/Throwable;)Lorg/audux/kornichon/StepResult;
+	public static synthetic fun copy$default (Lorg/audux/kornichon/StepResult;Lorg/audux/kornichon/expressions/gherkin/StepKeyword;Ljava/lang/String;Lorg/audux/kornichon/StepStatus;Ljava/lang/Throwable;ILjava/lang/Object;)Lorg/audux/kornichon/StepResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Ljava/lang/Throwable;
+	public final fun getKeyword ()Lorg/audux/kornichon/expressions/gherkin/StepKeyword;
+	public final fun getStatus ()Lorg/audux/kornichon/StepStatus;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/audux/kornichon/StepStatus : java/lang/Enum {
+	public static final field FAILED Lorg/audux/kornichon/StepStatus;
+	public static final field PASSED Lorg/audux/kornichon/StepStatus;
+	public static final field SKIPPED Lorg/audux/kornichon/StepStatus;
+	public static final field UNDEFINED Lorg/audux/kornichon/StepStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/audux/kornichon/StepStatus;
+	public static fun values ()[Lorg/audux/kornichon/StepStatus;
+}
+
 public final class org/audux/kornichon/StepsDslKt {
 	public static final fun steps (Lkotlin/jvm/functions/Function1;)Lorg/audux/kornichon/StepRegistry;
 }
@@ -86,6 +146,22 @@ public final class org/audux/kornichon/StepsScope {
 	public final fun When (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
 	public final fun When (Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
 	public final fun parameterType (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class org/audux/kornichon/StreamingReporter : org/audux/kornichon/Reporter {
+	public fun onFeatureFinish (Lorg/audux/kornichon/expressions/gherkin/Feature;Ljava/util/List;)V
+	public fun onFeatureStart (Lorg/audux/kornichon/expressions/gherkin/Feature;)V
+	public fun onScenarioResult (Lorg/audux/kornichon/ScenarioResult;)V
+	public fun onScenarioStart (Lorg/audux/kornichon/expressions/gherkin/Scenario;)V
+	public fun onStepResult (Lorg/audux/kornichon/StepResult;)V
+}
+
+public final class org/audux/kornichon/StreamingReporter$DefaultImpls {
+	public static fun onFeatureFinish (Lorg/audux/kornichon/StreamingReporter;Lorg/audux/kornichon/expressions/gherkin/Feature;Ljava/util/List;)V
+	public static fun onFeatureStart (Lorg/audux/kornichon/StreamingReporter;Lorg/audux/kornichon/expressions/gherkin/Feature;)V
+	public static fun onScenarioResult (Lorg/audux/kornichon/StreamingReporter;Lorg/audux/kornichon/ScenarioResult;)V
+	public static fun onScenarioStart (Lorg/audux/kornichon/StreamingReporter;Lorg/audux/kornichon/expressions/gherkin/Scenario;)V
+	public static fun onStepResult (Lorg/audux/kornichon/StreamingReporter;Lorg/audux/kornichon/StepResult;)V
 }
 
 public final class org/audux/kornichon/TagFilter {

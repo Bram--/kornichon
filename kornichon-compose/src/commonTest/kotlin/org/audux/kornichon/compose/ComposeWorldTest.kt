@@ -16,6 +16,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.TestResult
 import org.audux.kornichon.ScenarioStatus
+import org.audux.kornichon.StepStatus
 import org.audux.kornichon.TagFilter
 import org.audux.kornichon.expressions.gherkin.GherkinParser
 import org.audux.kornichon.expressions.gherkin.Scenario
@@ -152,6 +153,7 @@ class ComposeWorldTest {
                 world,
             )
         assertEquals(ScenarioStatus.PASSED, passed.status)
+        assertEquals(listOf(StepStatus.PASSED), passed.steps.map { it.status })
         assertEquals(listOf("passing"), calls)
 
         val undefined =
@@ -163,6 +165,7 @@ class ComposeWorldTest {
                 world,
             )
         assertEquals(ScenarioStatus.UNDEFINED, undefined.status)
+        assertEquals(listOf(StepStatus.UNDEFINED), undefined.steps.map { it.status })
         assertEquals("a missing step", undefined.failingStep)
 
         val failed =
@@ -174,6 +177,7 @@ class ComposeWorldTest {
                 world,
             )
         assertEquals(ScenarioStatus.FAILED, failed.status)
+        assertEquals(listOf(StepStatus.FAILED), failed.steps.map { it.status })
         assertEquals("a failing step", failed.failingStep)
         assertNotNull(failed.error)
     }

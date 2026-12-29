@@ -5,8 +5,11 @@ import org.audux.kornichon.buildlogic.internal.library
 import org.audux.kornichon.buildlogic.internal.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.withType
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -109,6 +112,15 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                 compilerOptions {
                     languageVersion.set(KotlinVersion.KOTLIN_2_3)
                     apiVersion.set(KotlinVersion.KOTLIN_2_3)
+                }
+            }
+
+            // Show the Cucumber-style ConsoleReporter output (and test failures) in the console.
+            tasks.withType<Test>().configureEach {
+                testLogging {
+                    events("passed", "failed", "skipped")
+                    showStandardStreams = true
+                    exceptionFormat = TestExceptionFormat.FULL
                 }
             }
 
