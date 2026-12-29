@@ -85,14 +85,3 @@ kotlin {
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateFeatureSources)
 }
-
-// The sample's Compose UI test runs on iOS, wasmJs and Android devices. It cannot run on the
-// Android host without a fully configured Robolectric environment, so exclude it there.
-tasks
-    .matching { it.name == "testAndroidHostTest" }
-    .configureEach {
-        this as org.gradle.api.tasks.testing.Test
-        filter {
-            excludeTestsMatching("org.audux.kornichon.samples.login.LoginFeatureTest")
-        }
-    }

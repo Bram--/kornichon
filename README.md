@@ -78,9 +78,17 @@ val steps = composeSteps {
     }
 }
 
-val runner = ComposeScenarioRunner(steps)
-val results = runner.run(GherkinParser.parse(featureText))
+@Test
+fun runsTheLoginFeature(): TestResult =
+    ComposeScenarioRunner(steps).run(GherkinParser.parse(featureText)) { results ->
+        check(results.all { it.status == ScenarioStatus.PASSED }) { results }
+    }
 ```
+
+`run` returns a `TestResult` and delivers the results through the `onResults` callback. On JVM and
+Native the scenarios run synchronously and the callback runs before `run` returns. On wasmJs
+`runComposeUiTest` is asynchronous, so return the `TestResult` from the test function and assert
+inside the callback.
 
 ## Supported targets
 

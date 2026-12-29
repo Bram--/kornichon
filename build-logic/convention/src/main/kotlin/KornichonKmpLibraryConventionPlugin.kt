@@ -6,10 +6,13 @@ import org.audux.kornichon.buildlogic.internal.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.register
+import org.gradle.testing.jacoco.tasks.JacocoReport
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 
 /**
  * Convention plugin `kornichon.kmp-library`.
@@ -27,6 +30,7 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
             pluginManager.apply("org.jetbrains.kotlin.multiplatform")
             pluginManager.apply("com.android.kotlin.multiplatform.library")
             pluginManager.apply("kornichon.ktfmt")
+            pluginManager.apply("jacoco")
 
             val kornichon = extensions.create("kornichon", KornichonExtension::class.java)
             val kotlin = extensions.getByType(KotlinMultiplatformExtension::class.java)
@@ -44,7 +48,16 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                     }
             }
             android.minSdk = 24
-            android.withHostTestBuilder {}.configure {}
+            // Include Android resources in host tests so Robolectric can resolve the
+            // `ComponentActivity` declared by `androidx.compose.ui:ui-test-manifest`. Pin the
+            // host-test target SDK to 35: Robolectric 4.18 needs Java 21 for SDK 37, while the
+            // build runs on JDK 17.
+            android
+                .withHostTestBuilder {}
+                .configure {
+                    isIncludeAndroidResources = true
+                    targetSdk { version = release(35) }
+                }
             android
                 .withDeviceTestBuilder {
                     sourceSetTreeName = "test"
@@ -99,10 +112,70 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                 }
             }
 
+            fun registerJacocoReport(
+                taskName: String,
+                testTaskName: String,
+                compilation: KotlinCompilation<*>,
+                reportName: String,
+            ) {
+                val reportTask =
+                    tasks.register<JacocoReport>(taskName) {
+                        group = "verification"
+                        description = "Generates a JaCoCo XML report for the $testTaskName tests."
+                        dependsOn(testTaskName)
+                        classDirectories.setFrom(compilation.output.classesDirs)
+                        sourceDirectories.setFrom(
+                            compilation.allKotlinSourceSets.flatMap { it.kotlin.srcDirs },
+                        )
+                        executionData.setFrom(
+                            layout.buildDirectory.file("jacoco/$testTaskName.exec"),
+                        )
+                        reports {
+                            xml.required.set(true)
+                            html.required.set(true)
+                            xml.outputLocation.set(
+                                layout.buildDirectory.file("reports/jacoco/$reportName.xml"),
+                            )
+                            html.outputLocation.set(
+                                layout.buildDirectory.dir("reports/jacoco/$reportName"),
+                            )
+                        }
+                    }
+                // Make `./gradlew sonar` generate the coverage report it reads.
+                rootProject.tasks
+                    .matching { it.name == "sonar" }
+                    .configureEach {
+                        dependsOn(reportTask)
+                    }
+            }
+
             kornichon.onJvmEnabled = {
                 kotlin.jvm {
                     compilerOptions {
                         jvmTarget.set(JvmTarget.JVM_17)
+                    }
+                }
+                registerJacocoReport(
+                    taskName = "jacocoJvmTestReport",
+                    testTaskName = "jvmTest",
+                    compilation = kotlin.targets.getByName("jvm").compilations.getByName("main"),
+                    reportName = "jacocoJvmTestReport",
+                )
+            }
+
+            // Modules without a JVM target (for example the Compose adapter) still run their
+            // common tests on the Android host. Generate a JaCoCo report for that target so
+            // SonarQube can measure coverage for those modules too.
+            afterEvaluate {
+                if (!kornichon.jvm) {
+                    val androidTarget = kotlin.targets.findByName("android")
+                    if (androidTarget != null) {
+                        registerJacocoReport(
+                            taskName = "jacocoAndroidHostTestReport",
+                            testTaskName = "testAndroidHostTest",
+                            compilation = androidTarget.compilations.getByName("main"),
+                            reportName = "jacocoAndroidHostTestReport",
+                        )
                     }
                 }
             }

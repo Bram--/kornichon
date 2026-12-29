@@ -7,6 +7,9 @@ kotlin {
     sourceSets.getByName("commonMain").dependencies {
         api(project(":kornichon-core"))
         api(libs.compose.ui.test)
+        // `ComposeScenarioRunner.run` returns a `TestResult` so wasmJs callers can await the
+        // asynchronous `runComposeUiTest` scenarios.
+        api(libs.kotlinx.coroutines.test)
     }
     sourceSets.getByName("commonTest").dependencies {
         implementation(libs.compose.runtime)
@@ -22,15 +25,3 @@ kotlin {
         implementation(libs.androidx.compose.ui.test.manifest)
     }
 }
-
-// Compose UI tests cannot run on the Android host without a fully configured Robolectric
-// environment. They run on iOS and wasmJs in `commonTest`, and on Android as device tests
-// (`connectedAndroidDeviceTest`). Exclude them from the Android host test task.
-tasks
-    .matching { it.name == "testAndroidHostTest" }
-    .configureEach {
-        this as org.gradle.api.tasks.testing.Test
-        filter {
-            excludeTestsMatching("org.audux.kornichon.compose.ComposeScenarioRunnerTest")
-        }
-    }

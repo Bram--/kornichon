@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `kornichon-compose`: `ComposeScenarioRunner.run` now returns a `TestResult` and delivers the
+  scenario results through an `onResults` callback. On wasmJs `runComposeUiTest` is asynchronous,
+  so the previous synchronous `List<ScenarioResult>` return value was produced before the scenarios
+  had run (every scenario was reported as `PASSED`). Return the `TestResult` from the test function
+  and assert inside the callback. `kornichon-compose` now depends on `kotlinx-coroutines-test`
+  1.11.0 so the per-scenario `TestResult`s can be chained on wasmJs.
 - `kornichon-intellij`: bumped the plugin version to `0.2.0`. The module now reads `pluginVersion`
   from its own `gradle.properties` explicitly, because the IntelliJ Platform Gradle Plugin resolves
   the property from the root project and otherwise left the version at the default.
@@ -47,6 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Build: SonarQube coverage now imports JaCoCo XML reports for `kornichon-expressions`,
+  `kornichon-core` and `kornichon-compose`. The `kornichon.kmp-library` convention plugin
+  generates the reports and wires them into the `sonar` task, and the Compose UI tests now run on
+  the Android host under Robolectric (with the host-test target SDK pinned to 35 for JDK 17).
 - Build: use Kotlin 2.3.20 and Compose Multiplatform 1.12.1 instead of Kotlin 2.5.0 and Compose
   Multiplatform 1.13.0 so the project's stdlib metadata version matches the Kotlin plugin bundled
   in Android Studio 2026.1. The IDE reported "Some Kotlin runtime libraries has an unsupported

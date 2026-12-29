@@ -25,11 +25,24 @@ class KornichonSonarConventionPlugin : Plugin<Project> {
                     Properties().apply {
                         contents.reader().use { load(it) }
                     }
+                // The SonarQube Gradle plugin runs the scanner per module and resolves relative
+                // report paths against each module's base directory. The paths in
+                // `sonar-project.properties` are relative to the root project (for the standalone
+                // scanner), so make them absolute here for the Gradle `sonar` task.
+                val rootDir = layout.projectDirectory.asFile.absolutePath
+                val coverageReports =
+                    listOf(
+                            "kornichon-expressions/build/reports/jacoco/jacocoJvmTestReport.xml",
+                            "kornichon-core/build/reports/jacoco/jacocoJvmTestReport.xml",
+                            "kornichon-compose/build/reports/jacoco/jacocoAndroidHostTestReport.xml",
+                        )
+                        .joinToString(",") { "$rootDir/$it" }
                 extensions.configure(SonarExtension::class.java) {
                     properties {
                         sonarProperties.forEach { (key, value) ->
                             property(key.toString(), value)
                         }
+                        property("sonar.coverage.jacoco.xmlReportPaths", coverageReports)
                     }
                 }
             }

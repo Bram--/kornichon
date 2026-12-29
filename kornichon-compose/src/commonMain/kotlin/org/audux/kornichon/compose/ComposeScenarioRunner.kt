@@ -3,6 +3,7 @@ package org.audux.kornichon.compose
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.test.TestResult
 import org.audux.kornichon.ScenarioResult
 import org.audux.kornichon.ScenarioStatus
 import org.audux.kornichon.StepRegistry
@@ -51,70 +52,102 @@ public class ComposeScenarioRunner(
     /**
      * Runs every scenario in [feature] that satisfies [tagFilter] inside a Compose UI test.
      *
+     * Each scenario runs in its own [runComposeUiTest] environment. On JVM and Native this function
+     * runs the scenarios synchronously and invokes [onResults] before returning. On wasmJs
+     * [runComposeUiTest] returns a `Promise`, so the scenarios run asynchronously: return the
+     * [TestResult] from the test function and assert inside [onResults].
+     *
      * @param feature the parsed feature.
      * @param tagFilter the tag filter; defaults to [TagFilter.all].
-     * @return the per-scenario results.
+     * @param onResults called with the per-scenario results once every scenario has finished.
+     * @return a [TestResult] that completes when every scenario and [onResults] have finished.
      */
     @OptIn(ExperimentalTestApi::class)
     public fun run(
         feature: Feature,
         tagFilter: TagFilter = TagFilter.all,
-    ): List<ScenarioResult> {
+        onResults: (List<ScenarioResult>) -> Unit,
+    ): TestResult {
         registry.freeze()
-        val results = mutableListOf<ScenarioResult>()
-        feature.scenarios.forEach { scenario ->
-            results += runScenario(scenario, tagFilter)
+        val scenarios = buildList {
+            addAll(feature.scenarios)
+            feature.outlines.forEach { outline -> addAll(expandOutline(outline)) }
         }
-        feature.outlines.forEach { outline ->
-            expandOutline(outline).forEach { scenario ->
-                results += runScenario(scenario, tagFilter)
+        val results = mutableListOf<ScenarioResult>()
+        var chain = resolvedTestResult()
+        scenarios.forEach { scenario ->
+            chain = chain.thenRun {
+                runScenario(scenario, tagFilter) { result -> results += result }
             }
         }
-        return results
+        return chain.thenRun {
+            onResults(results.toList())
+            resolvedTestResult()
+        }
     }
 
     @OptIn(ExperimentalTestApi::class)
-    private fun runScenario(scenario: Scenario, tagFilter: TagFilter): ScenarioResult {
+    private fun runScenario(
+        scenario: Scenario,
+        tagFilter: TagFilter,
+        onResult: (ScenarioResult) -> Unit,
+    ): TestResult {
         if (!tagFilter.matches(scenario.tags.toSet())) {
-            return ScenarioResult(scenario.name, ScenarioStatus.SKIPPED)
+            onResult(ScenarioResult(scenario.name, ScenarioStatus.SKIPPED))
+            return resolvedTestResult()
         }
         var result = ScenarioResult(scenario.name, ScenarioStatus.PASSED)
-        runComposeUiTest {
+        return runComposeUiTest {
             val world = ComposeWorld()
             world.bind(this)
             try {
-                scenario.steps.forEach { step ->
-                    val match = registry.find(step.text)
-                    if (match == null) {
-                        result =
-                            ScenarioResult(
-                                scenario.name,
-                                ScenarioStatus.UNDEFINED,
-                                failingStep = step.text,
-                            )
-                        return@forEach
-                    }
-                    try {
-                        match.first.body(world, match.second)
-                    } catch (error: Throwable) {
-                        result =
-                            ScenarioResult(
-                                scenario.name,
-                                ScenarioStatus.FAILED,
-                                failingStep = step.text,
-                                error = error,
-                            )
-                        return@forEach
-                    }
-                }
+                result = executeSteps(scenario, world)
             } finally {
                 world.unbind()
+            }
+        }
+            .thenRun {
+                onResult(result)
+                resolvedTestResult()
+            }
+    }
+
+    /**
+     * Matches and runs [scenario]'s steps against [world].
+     *
+     * Kept separate from [runScenario] so the step-matching logic can be tested without a Compose
+     * UI test environment.
+     */
+    internal fun executeSteps(scenario: Scenario, world: ComposeWorld): ScenarioResult {
+        var result = ScenarioResult(scenario.name, ScenarioStatus.PASSED)
+        scenario.steps.forEach { step ->
+            val match = registry.find(step.text)
+            if (match == null) {
+                result =
+                    ScenarioResult(
+                        scenario.name,
+                        ScenarioStatus.UNDEFINED,
+                        failingStep = step.text,
+                    )
+                return@forEach
+            }
+            try {
+                match.first.body(world, match.second)
+            } catch (error: Throwable) {
+                result =
+                    ScenarioResult(
+                        scenario.name,
+                        ScenarioStatus.FAILED,
+                        failingStep = step.text,
+                        error = error,
+                    )
+                return@forEach
             }
         }
         return result
     }
 
-    private fun expandOutline(outline: ScenarioOutline): List<Scenario> =
+    internal fun expandOutline(outline: ScenarioOutline): List<Scenario> =
         outline.examples.map { row ->
             val values = outline.exampleHeaders.zip(row).toMap()
             val steps =
@@ -129,7 +162,7 @@ public class ComposeScenarioRunner(
             )
         }
 
-    private fun substitute(text: String, values: Map<String, String>): String {
+    internal fun substitute(text: String, values: Map<String, String>): String {
         var result = text
         values.forEach { (key, value) ->
             result = result.replace("<$key>", value)

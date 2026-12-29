@@ -12,7 +12,7 @@ import org.audux.kornichon.StepsScope
  */
 public class ComposeStepsScope
 internal constructor(
-    internal val registry: StepRegistry<ComposeWorld>,
+    private val registry: StepRegistry<ComposeWorld>,
 ) {
     /** Registers a `Given` step. */
     public fun Given(expression: String, body: ComposeWorld.() -> Unit) {

@@ -140,10 +140,21 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   twice.
 - **iOS is skipped silently on Linux.** Verify iOS changes on macOS.
 - **Publishing must happen on macOS.** Otherwise the iOS variants are missing from the `.module` file.
-- **Compose UI Test on Android** needs `androidx.compose.ui:ui-test-manifest` on the device-test
-  classpath, plus an emulator or device. Host tests can't run Compose UI tests without Robolectric.
-  The Compose UI tests in `kornichon-compose` and `samples/login` are therefore excluded from
-  `testAndroidHostTest` and run on iOS, wasmJs and Android devices instead.
+- **Compose UI Test on Android** needs `androidx.compose.ui:ui-test-manifest` on the test
+  classpath. The `kornichon.kmp-library` convention plugin enables Android resources for host
+  tests and pins the host-test target SDK to 35 (Robolectric 4.18 needs Java 21 for SDK 37, while
+  the build runs on JDK 17), so the Compose UI tests in `kornichon-compose` and `samples/login`
+  run on the Android host under Robolectric as well as on iOS, wasmJs and Android devices.
+- **`ComposeScenarioRunner.run` returns a `TestResult`.** On wasmJs `runComposeUiTest` is
+  asynchronous, so `run` delivers the results through its `onResults` callback and returns a
+  `TestResult` that the test function must return. On JVM and Native the callback runs
+  synchronously before `run` returns. `kornichon-compose` depends on `kotlinx-coroutines-test`
+  1.11.0 so the per-scenario `TestResult`s can be chained on wasmJs; 1.9.0's
+  `JsPromiseInterfaceForTesting.then` returns `Unit` and cannot chain.
+- **SonarQube coverage** is produced by JaCoCo reports from the `jacocoJvmTestReport` and
+  `jacocoAndroidHostTestReport` tasks. The `sonar` task depends on them, so `./gradlew sonar` runs
+  the tests first. `kornichon-intellij` and `samples/**` are excluded from coverage because their
+  tests run in classloaders JaCoCo cannot instrument.
 - **Configuration cache is enabled.** Custom tasks must not access `project` at execution time.
   The `kornichon-intellij` module opts out (the IntelliJ Platform Gradle Plugin's classpath is not
   serializable); the rest of the build keeps it enabled.

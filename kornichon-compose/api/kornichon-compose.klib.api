@@ -1,5 +1,6 @@
 // Klib ABI Dump
 // Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -9,7 +10,11 @@
 final class org.audux.kornichon.compose/ComposeScenarioRunner { // org.audux.kornichon.compose/ComposeScenarioRunner|null[0]
     constructor <init>(org.audux.kornichon/StepRegistry<org.audux.kornichon.compose/ComposeWorld>) // org.audux.kornichon.compose/ComposeScenarioRunner.<init>|<init>(org.audux.kornichon.StepRegistry<org.audux.kornichon.compose.ComposeWorld>){}[0]
 
-    final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ...): kotlin.collections/List<org.audux.kornichon/ScenarioResult> // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter){}[0]
+    // Targets: [ios]
+    final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., kotlin/Function1<kotlin.collections/List<org.audux.kornichon/ScenarioResult>, kotlin/Unit>) // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;kotlin.Function1<kotlin.collections.List<org.audux.kornichon.ScenarioResult>,kotlin.Unit>){}[0]
+
+    // Targets: [wasmJs]
+    final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., kotlin/Function1<kotlin.collections/List<org.audux.kornichon/ScenarioResult>, kotlin/Unit>): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;kotlin.Function1<kotlin.collections.List<org.audux.kornichon.ScenarioResult>,kotlin.Unit>){}[0]
 }
 
 final class org.audux.kornichon.compose/ComposeStepsScope { // org.audux.kornichon.compose/ComposeStepsScope|null[0]
