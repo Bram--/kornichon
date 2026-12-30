@@ -7,13 +7,27 @@ import kotlinx.coroutines.test.TestResult
 import org.audux.kornichon.ConsoleReporter
 import org.audux.kornichon.ScenarioStatus
 import org.audux.kornichon.compose.ComposeScenarioRunner
+import org.audux.kornichon.compose.screenshots.ScreenshotConfig
 import org.audux.kornichon.expressions.gherkin.GherkinParser
 
 class LoginFeatureTest : SampleComposeTestBase() {
     @Test
     fun runsTheLoginFeature(): TestResult {
         val feature = GherkinParser.parse(Features.Login)
-        val runner = ComposeScenarioRunner(loginSteps)
+        val runner =
+            ComposeScenarioRunner(
+                loginSteps,
+                ScreenshotConfig(
+                    directory = Screenshots.DIRECTORY,
+                    outputDirectory = Screenshots.OUTPUT_DIRECTORY,
+                    update = Screenshots.UPDATE,
+                    tag = Screenshots.TAG,
+                    // Device rendering can differ slightly between runs (for example a fading
+                    // button ripple), so allow a small tolerance.
+                    maxChannelDelta = 40,
+                    maxDifferentPixelRatio = 0.001,
+                ),
+            )
         return runner.run(feature, reporter = ConsoleReporter()) { results ->
             // 2 top-level scenarios + 1 rule scenario + 2 outline examples.
             assertEquals(5, results.size)

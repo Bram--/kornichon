@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `kornichon-compose`: feature-level screenshot capture and golden comparison. Tag a feature with
+  `@screenshot` (configurable) and pass a `ScreenshotConfig` to `ComposeScenarioRunner`; the runner
+  captures the root of the last executed scenario, compares it with a golden PNG per platform, and
+  writes actual/diff/failure images on mismatch. Host targets use the filesystem, wasmJs uses a
+  Karma middleware, and Android device tests sync over `adb`.
+- `kornichon-gradle-plugin`: generates the `Screenshots` object, the wasmJs Karma middleware, and
+  the `updateScreenshots`, `updateDeviceScreenshots`, `pushScreenshotsToDevice` and
+  `pullScreenshotsFromDevice` tasks. New extension properties: `screenshotsDir`,
+  `screenshotOutputDir`, `screenshotTag`, `deviceTestApplicationId`, `adbExecutable` and
+  `deviceSerial`.
+- `samples/login`: the login feature is tagged `@screenshot` and commits golden PNGs for Android
+  host, Android device, iOS and wasmJs.
+- `samples`: added `samples/README.md` documenting the sample's build and test tasks, how the
+  feature and Compose tests run on each target, and how the screenshot tests and golden updates
+  work.
+
 ### Fixed
 
 - `build`: `publishToMavenLocal` no longer requires signing credentials. Signing is skipped for

@@ -7,8 +7,48 @@
 // - Show declarations: true
 
 // Library unique name: <org.audux.kornichon:kornichon-compose>
+abstract interface org.audux.kornichon.compose.screenshots/ScreenshotTransport { // org.audux.kornichon.compose.screenshots/ScreenshotTransport|null[0]
+    abstract suspend fun read(kotlin/String): kotlin/ByteArray? // org.audux.kornichon.compose.screenshots/ScreenshotTransport.read|read(kotlin.String){}[0]
+    abstract suspend fun write(kotlin/String, kotlin/ByteArray) // org.audux.kornichon.compose.screenshots/ScreenshotTransport.write|write(kotlin.String;kotlin.ByteArray){}[0]
+    open suspend fun writeOutput(kotlin/String, kotlin/ByteArray) // org.audux.kornichon.compose.screenshots/ScreenshotTransport.writeOutput|writeOutput(kotlin.String;kotlin.ByteArray){}[0]
+}
+
+final class org.audux.kornichon.compose.screenshots/ScreenshotConfig { // org.audux.kornichon.compose.screenshots/ScreenshotConfig|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/String = ..., org.audux.kornichon.compose.screenshots/ScreenshotTransport = ..., kotlin/Int = ..., kotlin/Double = ...) // org.audux.kornichon.compose.screenshots/ScreenshotConfig.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.String;org.audux.kornichon.compose.screenshots.ScreenshotTransport;kotlin.Int;kotlin.Double){}[0]
+
+    final val directory // org.audux.kornichon.compose.screenshots/ScreenshotConfig.directory|{}directory[0]
+        final fun <get-directory>(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.directory.<get-directory>|<get-directory>(){}[0]
+    final val maxChannelDelta // org.audux.kornichon.compose.screenshots/ScreenshotConfig.maxChannelDelta|{}maxChannelDelta[0]
+        final fun <get-maxChannelDelta>(): kotlin/Int // org.audux.kornichon.compose.screenshots/ScreenshotConfig.maxChannelDelta.<get-maxChannelDelta>|<get-maxChannelDelta>(){}[0]
+    final val maxDifferentPixelRatio // org.audux.kornichon.compose.screenshots/ScreenshotConfig.maxDifferentPixelRatio|{}maxDifferentPixelRatio[0]
+        final fun <get-maxDifferentPixelRatio>(): kotlin/Double // org.audux.kornichon.compose.screenshots/ScreenshotConfig.maxDifferentPixelRatio.<get-maxDifferentPixelRatio>|<get-maxDifferentPixelRatio>(){}[0]
+    final val outputDirectory // org.audux.kornichon.compose.screenshots/ScreenshotConfig.outputDirectory|{}outputDirectory[0]
+        final fun <get-outputDirectory>(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.outputDirectory.<get-outputDirectory>|<get-outputDirectory>(){}[0]
+    final val platform // org.audux.kornichon.compose.screenshots/ScreenshotConfig.platform|{}platform[0]
+        final fun <get-platform>(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.platform.<get-platform>|<get-platform>(){}[0]
+    final val tag // org.audux.kornichon.compose.screenshots/ScreenshotConfig.tag|{}tag[0]
+        final fun <get-tag>(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.tag.<get-tag>|<get-tag>(){}[0]
+    final val transport // org.audux.kornichon.compose.screenshots/ScreenshotConfig.transport|{}transport[0]
+        final fun <get-transport>(): org.audux.kornichon.compose.screenshots/ScreenshotTransport // org.audux.kornichon.compose.screenshots/ScreenshotConfig.transport.<get-transport>|<get-transport>(){}[0]
+    final val update // org.audux.kornichon.compose.screenshots/ScreenshotConfig.update|{}update[0]
+        final fun <get-update>(): kotlin/Boolean // org.audux.kornichon.compose.screenshots/ScreenshotConfig.update.<get-update>|<get-update>(){}[0]
+
+    final fun component1(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component1|component1(){}[0]
+    final fun component2(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component2|component2(){}[0]
+    final fun component3(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component4|component4(){}[0]
+    final fun component5(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component5|component5(){}[0]
+    final fun component6(): org.audux.kornichon.compose.screenshots/ScreenshotTransport // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component6|component6(){}[0]
+    final fun component7(): kotlin/Int // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component7|component7(){}[0]
+    final fun component8(): kotlin/Double // org.audux.kornichon.compose.screenshots/ScreenshotConfig.component8|component8(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/String = ..., org.audux.kornichon.compose.screenshots/ScreenshotTransport = ..., kotlin/Int = ..., kotlin/Double = ...): org.audux.kornichon.compose.screenshots/ScreenshotConfig // org.audux.kornichon.compose.screenshots/ScreenshotConfig.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.String;org.audux.kornichon.compose.screenshots.ScreenshotTransport;kotlin.Int;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.audux.kornichon.compose.screenshots/ScreenshotConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.audux.kornichon.compose.screenshots/ScreenshotConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // org.audux.kornichon.compose.screenshots/ScreenshotConfig.toString|toString(){}[0]
+}
+
 final class org.audux.kornichon.compose/ComposeScenarioRunner { // org.audux.kornichon.compose/ComposeScenarioRunner|null[0]
-    constructor <init>(org.audux.kornichon/StepRegistry<org.audux.kornichon.compose/ComposeWorld>) // org.audux.kornichon.compose/ComposeScenarioRunner.<init>|<init>(org.audux.kornichon.StepRegistry<org.audux.kornichon.compose.ComposeWorld>){}[0]
+    constructor <init>(org.audux.kornichon/StepRegistry<org.audux.kornichon.compose/ComposeWorld>, org.audux.kornichon.compose.screenshots/ScreenshotConfig? = ...) // org.audux.kornichon.compose/ComposeScenarioRunner.<init>|<init>(org.audux.kornichon.StepRegistry<org.audux.kornichon.compose.ComposeWorld>;org.audux.kornichon.compose.screenshots.ScreenshotConfig?){}[0]
 
     // Targets: [ios]
     final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., org.audux.kornichon/Reporter? = ..., kotlin/Function1<kotlin.collections/List<org.audux.kornichon/ScenarioResult>, kotlin/Unit>) // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;org.audux.kornichon.Reporter?;kotlin.Function1<kotlin.collections.List<org.audux.kornichon.ScenarioResult>,kotlin.Unit>){}[0]
@@ -43,11 +83,31 @@ final class org.audux.kornichon.compose/ComposeWorld { // org.audux.kornichon.co
         final fun <get-composeTest>(): androidx.compose.ui.test/ComposeUiTest // org.audux.kornichon.compose/ComposeWorld.composeTest.<get-composeTest>|<get-composeTest>(){}[0]
 }
 
+final val org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_ScreenshotConfig$stableprop // org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_ScreenshotConfig$stableprop|#static{}org_audux_kornichon_compose_screenshots_ScreenshotConfig$stableprop[0]
 final val org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop|#static{}org_audux_kornichon_compose_ComposeScenarioRunner$stableprop[0]
 final val org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop|#static{}org_audux_kornichon_compose_ComposeStepsScope$stableprop[0]
 final val org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop|#static{}org_audux_kornichon_compose_ComposeWorld$stableprop[0]
 
+final fun org.audux.kornichon.compose.screenshots/defaultScreenshotTransport(kotlin/String, kotlin/String): org.audux.kornichon.compose.screenshots/ScreenshotTransport // org.audux.kornichon.compose.screenshots/defaultScreenshotTransport|defaultScreenshotTransport(kotlin.String;kotlin.String){}[0]
+final fun org.audux.kornichon.compose.screenshots/fileScreenshotTransport(kotlin/String, kotlin/String): org.audux.kornichon.compose.screenshots/ScreenshotTransport // org.audux.kornichon.compose.screenshots/fileScreenshotTransport|fileScreenshotTransport(kotlin.String;kotlin.String){}[0]
+final fun org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_ScreenshotConfig$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_ScreenshotConfig$stableprop_getter|org_audux_kornichon_compose_screenshots_ScreenshotConfig$stableprop_getter(){}[0]
+final fun org.audux.kornichon.compose.screenshots/screenshotPlatform(): kotlin/String // org.audux.kornichon.compose.screenshots/screenshotPlatform|screenshotPlatform(){}[0]
 final fun org.audux.kornichon.compose/composeSteps(kotlin/Function1<org.audux.kornichon.compose/ComposeStepsScope, kotlin/Unit>): org.audux.kornichon/StepRegistry<org.audux.kornichon.compose/ComposeWorld> // org.audux.kornichon.compose/composeSteps|composeSteps(kotlin.Function1<org.audux.kornichon.compose.ComposeStepsScope,kotlin.Unit>){}[0]
 final fun org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeScenarioRunner$stableprop_getter|org_audux_kornichon_compose_ComposeScenarioRunner$stableprop_getter(){}[0]
 final fun org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeStepsScope$stableprop_getter|org_audux_kornichon_compose_ComposeStepsScope$stableprop_getter(){}[0]
 final fun org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose/org_audux_kornichon_compose_ComposeWorld$stableprop_getter|org_audux_kornichon_compose_ComposeWorld$stableprop_getter(){}[0]
+
+// Targets: [wasmJs]
+final class org.audux.kornichon.compose.screenshots/HttpScreenshotTransport : org.audux.kornichon.compose.screenshots/ScreenshotTransport { // org.audux.kornichon.compose.screenshots/HttpScreenshotTransport|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String = ...) // org.audux.kornichon.compose.screenshots/HttpScreenshotTransport.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final suspend fun read(kotlin/String): kotlin/ByteArray? // org.audux.kornichon.compose.screenshots/HttpScreenshotTransport.read|read(kotlin.String){}[0]
+    final suspend fun write(kotlin/String, kotlin/ByteArray) // org.audux.kornichon.compose.screenshots/HttpScreenshotTransport.write|write(kotlin.String;kotlin.ByteArray){}[0]
+    final suspend fun writeOutput(kotlin/String, kotlin/ByteArray) // org.audux.kornichon.compose.screenshots/HttpScreenshotTransport.writeOutput|writeOutput(kotlin.String;kotlin.ByteArray){}[0]
+}
+
+// Targets: [wasmJs]
+final val org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_HttpScreenshotTransport$stableprop // org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_HttpScreenshotTransport$stableprop|#static{}org_audux_kornichon_compose_screenshots_HttpScreenshotTransport$stableprop[0]
+
+// Targets: [wasmJs]
+final fun org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_HttpScreenshotTransport$stableprop_getter(): kotlin/Int // org.audux.kornichon.compose.screenshots/org_audux_kornichon_compose_screenshots_HttpScreenshotTransport$stableprop_getter|org_audux_kornichon_compose_screenshots_HttpScreenshotTransport$stableprop_getter(){}[0]

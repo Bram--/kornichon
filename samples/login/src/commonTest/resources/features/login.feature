@@ -1,4 +1,4 @@
-@login
+@login @screenshot
 Feature: Signing in
 
   Background:

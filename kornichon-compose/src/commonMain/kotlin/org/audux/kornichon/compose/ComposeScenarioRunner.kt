@@ -6,11 +6,15 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.test.TestResult
 import org.audux.kornichon.Reporter
 import org.audux.kornichon.ScenarioResult
+import org.audux.kornichon.ScenarioStatus
 import org.audux.kornichon.StepRegistry
 import org.audux.kornichon.StepResult
 import org.audux.kornichon.StepStatus
 import org.audux.kornichon.StreamingReporter
 import org.audux.kornichon.TagFilter
+import org.audux.kornichon.compose.screenshots.ScreenshotConfig
+import org.audux.kornichon.compose.screenshots.ScreenshotVerifier
+import org.audux.kornichon.compose.screenshots.captureScreenshotPng
 import org.audux.kornichon.executeScenario
 import org.audux.kornichon.expand
 import org.audux.kornichon.expressions.gherkin.Feature
@@ -55,8 +59,14 @@ public class ComposeWorld {
  */
 public class ComposeScenarioRunner(
     private val registry: StepRegistry<ComposeWorld>,
+    private val screenshots: ScreenshotConfig? = null,
 ) {
     private data class PlannedScenario(val scenario: Scenario, val rule: Rule?)
+
+    private data class ScreenshotRequest(
+        val featureName: String,
+        val verifier: ScreenshotVerifier,
+    )
 
     /**
      * Runs every scenario in [feature] that satisfies [tagFilter] inside a Compose UI test.
@@ -84,6 +94,11 @@ public class ComposeScenarioRunner(
         registry.freeze()
         val streaming = reporter as? StreamingReporter
         val planned = plan(feature)
+        val screenshotRequest =
+            screenshots
+                ?.takeIf { feature.tags.contains(it.tag.removePrefix("@")) }
+                ?.let { ScreenshotRequest(feature.name, ScreenshotVerifier(it)) }
+        val lastExecutedIndex = planned.indexOfLast { tagFilter.matches(it.scenario.tags.toSet()) }
         val results = mutableListOf<ScenarioResult>()
         var chain = resolvedTestResult()
         if (streaming != null) {
@@ -93,7 +108,7 @@ public class ComposeScenarioRunner(
             }
         }
         var lastRule: Rule? = null
-        planned.forEach { plan ->
+        planned.forEachIndexed { index, plan ->
             val rule = plan.rule
             if (rule != null && rule !== lastRule) {
                 lastRule = rule
@@ -102,8 +117,9 @@ public class ComposeScenarioRunner(
                     resolvedTestResult()
                 }
             }
+            val screenshot = if (index == lastExecutedIndex) screenshotRequest else null
             chain = chain.thenRun {
-                runScenario(plan.scenario, rule?.name, tagFilter, streaming) { result ->
+                runScenario(plan.scenario, rule?.name, tagFilter, streaming, screenshot) { result ->
                     results += result
                 }
             }
@@ -191,6 +207,7 @@ public class ComposeScenarioRunner(
         ruleName: String?,
         tagFilter: TagFilter,
         reporter: StreamingReporter?,
+        screenshot: ScreenshotRequest?,
         onResult: (ScenarioResult) -> Unit,
     ): TestResult {
         reporter?.onScenarioStart(scenario)
@@ -218,6 +235,17 @@ public class ComposeScenarioRunner(
                 result =
                     executeSteps(scenario, world) { step -> reporter?.onStepResult(step) }
                         .copy(ruleName = ruleName)
+                if (screenshot != null) {
+                    // Let finite animations such as button ripples settle before capturing.
+                    mainClock.advanceTimeBy(1_000)
+                    waitForIdle()
+                    val png = captureScreenshotPng()
+                    if (result.status == ScenarioStatus.PASSED) {
+                        screenshot.verifier.verify(screenshot.featureName, png)
+                    } else {
+                        screenshot.verifier.recordFailure(screenshot.featureName, png)
+                    }
+                }
             } finally {
                 world.unbind()
             }

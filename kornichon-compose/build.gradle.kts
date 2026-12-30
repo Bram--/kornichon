@@ -11,6 +11,12 @@ kotlin {
         // asynchronous `runComposeUiTest` scenarios.
         api(libs.kotlinx.coroutines.test)
     }
+    // The Android device screenshot transport reads the app's external files directory through
+    // `InstrumentationRegistry`. `androidx.test:monitor` is already a runtime dependency of
+    // `compose.ui.test` on Android, so it is only needed at compile time here.
+    sourceSets.getByName("androidMain").dependencies {
+        compileOnly(libs.androidx.test.monitor)
+    }
     sourceSets.getByName("commonTest").dependencies {
         implementation(libs.compose.runtime)
         implementation(libs.compose.foundation)
