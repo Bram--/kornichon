@@ -58,9 +58,18 @@ class KornichonPublishingConventionPlugin : Plugin<Project> {
             pluginManager.apply("com.vanniktech.maven.publish")
             pluginManager.apply("org.jetbrains.kotlinx.binary-compatibility-validator")
 
+            // Local publishing does not need signatures. Skip signing when the requested task is
+            // `publishToMavenLocal`, so local builds work without GPG keys or a signing key.
+            val isLocalPublish =
+                gradle.startParameter.taskNames.any {
+                    it.substringAfterLast(':') == "publishToMavenLocal"
+                }
+
             extensions.configure(MavenPublishBaseExtension::class.java) {
                 publishToMavenCentral(automaticRelease = false)
-                signAllPublications()
+                if (!isLocalPublish) {
+                    signAllPublications()
+                }
                 pom {
                     name.set(pomName)
                     description.set(pomDescription)

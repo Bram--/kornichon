@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `build`: `publishToMavenLocal` no longer requires signing credentials. Signing is skipped for
+  local publishes, so the build works without GPG keys or a signing key.
 - `kornichon-expressions`: `{string}` and custom parameter types whose regexp contains capturing
   groups no longer shift the capture-group indices of later parameters. `{string}` now uses
   non-capturing groups and unescapes `\"`, `\'` and `\\`.
