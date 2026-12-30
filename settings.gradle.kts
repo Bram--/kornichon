@@ -19,6 +19,7 @@ pluginManagement {
     val intellijPlatformVersion = catalogVersion("intellijPlatform")
 
     includeBuild("build-logic")
+    includeBuild("kornichon-gradle-plugin")
     repositories {
         google()
         mavenCentral()

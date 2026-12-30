@@ -8,8 +8,9 @@ fix it in the same change that makes it wrong.
 
 Kornichon ("Small gherkins for Kotlin Multiplatform") is a small Gherkin/Cucumber-style BDD
 **engine** for Kotlin Multiplatform, published under `org.audux.kornichon`.
-It provides expression matching, a Gherkin parser, a step-registry DSL, a scenario runner and a
-Compose UI Test adapter. **Users write their own steps**, for example:
+It provides expression matching, a Gherkin parser, a step-registry DSL, a scenario runner, a
+Compose UI Test adapter and a Gradle plugin that embeds `*.feature` files as Kotlin constants.
+**Users write their own steps**, for example:
 
 ```kotlin
 val authSteps = steps<AppWorld> {
@@ -18,7 +19,7 @@ val authSteps = steps<AppWorld> {
 ```
 
 Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus JVM for
-`kornichon-expressions` and `kornichon-core`.
+`kornichon-expressions`, `kornichon-core` and the Gradle plugin.
 
 ## Golden rules (never break these)
 
@@ -51,6 +52,7 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 | `kornichon-expressions/` | `org.audux.kornichon.expressions`: Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
 | `kornichon-core/` | `org.audux.kornichon`: `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run, console reporter |
 | `kornichon-compose/` | `org.audux.kornichon.compose`: runs scenarios inside `runComposeUiTest` |
+| `kornichon-gradle-plugin/` | `org.audux.kornichon.gradle`: Gradle plugin `org.audux.kornichon` that embeds `*.feature` files as Kotlin constants and wires them into `commonTest`. Included build, not a root subproject. |
 | `kornichon-intellij/` | `org.audux.kornichon.intellij`: JVM-only IntelliJ Platform plugin (syntax highlighting, step-declaration navigation, gutter icon, completion, unresolved-step warning). **Not published.** |
 | `samples/login/` | Example consumer with **user-defined** steps. Not published. |
 | `*/api/` | Committed ABI dumps. Don't hand-edit. |
@@ -85,12 +87,14 @@ Always use the wrapper (`./gradlew`). Prefer module-scoped tasks while iterating
 | Wasm browser tests | `./gradlew :kornichon-core:wasmJsBrowserTest` |
 | ABI check | `./gradlew apiCheck` |
 | Update ABI dumps (intentional API change only) | `./gradlew apiDump` |
+| Build and test the Gradle plugin | `./gradlew -p kornichon-gradle-plugin build` |
+| Publish the Gradle plugin locally | `./gradlew -p kornichon-gradle-plugin publishToMavenLocal` |
 | Check formatting | `./gradlew ktfmtCheck` |
 | Format all Kotlin sources | `./gradlew ktfmtFormat` |
 | SonarQube analysis (needs `SONAR_TOKEN`) | `./gradlew sonar` |
 | Update dependency verification metadata | `./gradlew --write-verification-metadata sha256 build allTests` |
 | Update Wasm Yarn lock | `./gradlew kotlinWasmUpgradeYarnLock` |
-| Publish locally | `./gradlew publishToMavenLocal` |
+| Publish all modules and the Gradle plugin locally | `./gradlew publishToMavenLocal` |
 | Sample against published artifacts | `./gradlew publishToMavenLocal && ./gradlew -Pkornichon.sample.useMavenLocal=true :samples:login:allTests` |
 
 ## Code style
@@ -118,13 +122,15 @@ Always use the wrapper (`./gradlew`). Prefer module-scoped tasks while iterating
 ## Before you say "done"
 
 1. `./gradlew build allTests` passes. State which OS you ran it on and which targets ran.
-2. The ABI check passes. If dumps changed, list the API changes in your summary.
-3. If you touched publishing or module structure: `publishToMavenLocal` and the sample in
+2. `./gradlew -p kornichon-gradle-plugin build` passes. The plugin is an included build, so the
+   root `build` does not run its tests.
+3. The ABI check passes. If dumps changed, list the API changes in your summary.
+4. If you touched publishing or module structure: `publishToMavenLocal` and the sample in
    `useMavenLocal` mode both pass.
-4. `git status` shows no build outputs or IDE files. If it does, fix `.gitignore`.
-5. `CHANGELOG.md` has an entry under `## [Unreleased]` for user-visible changes.
-6. This file is still accurate.
-7. Formatting is clean (`./gradlew ktfmtCheck`; `build` runs it via `check`).
+5. `git status` shows no build outputs or IDE files. If it does, fix `.gitignore`.
+6. `CHANGELOG.md` has an entry under `## [Unreleased]` for user-visible changes.
+7. This file is still accurate.
+8. Formatting is clean (`./gradlew ktfmtCheck`; `build` runs it via `check`).
 
 If you couldn't run something (no Mac, no device, no Chrome), say so explicitly. Never claim it passed.
 
@@ -175,9 +181,15 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   `patchPluginXml` from the `pluginVersion` property. `verifyPlugin` checks the built plugin
   against the target IDE and must report `Compatible`.
 - **The sample's feature is a real `*.feature` file.** `samples/login` keeps its feature in
-  `src/commonTest/resources/features/login.feature` and a Gradle task embeds it as the generated
-  `GeneratedFeatures` constant, because KMP test resources are not readable on Native/Wasm. Edit
-  the `.feature` file, not the generated source.
+  `src/commonTest/resources/features/login.feature` and the `org.audux.kornichon` Gradle plugin
+  embeds it as the generated `Features` constant, because KMP test resources are not readable on
+  Native/Wasm. Edit the `.feature` file, not the generated source.
+- **The Gradle plugin is an included build.** `kornichon-gradle-plugin/` is included from the root
+  `settings.gradle.kts` via `pluginManagement { includeBuild("kornichon-gradle-plugin") }`, not as a
+  root subproject. Build and test it with `./gradlew -p kornichon-gradle-plugin build`. It uses
+  `compileOnly` for the Kotlin Gradle plugin, so consumers must apply the Kotlin Multiplatform
+  plugin. The plugin's `kornichon` extension is the public configuration; the internal convention
+  plugin extension is named `kornichonLibrary` to avoid a name clash.
 - **Parameter types are resolved after all glue is loaded.** Don't reintroduce order-dependent
   registration; the IDE plugin depends on that behaviour.
 - **Step expressions must be string literals** (no templates). The IDE plugin indexes them statically.

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `samples/login`: now uses the `org.audux.kornichon` Gradle plugin instead of a hand-written
+  `generateFeatureSources` task, and reads the generated `Features.Login` constant. The internal
+  `kornichon.kmp-library` convention extension was renamed from `kornichon` to `kornichonLibrary`
+  so it does not clash with the published plugin's `kornichon` extension.
 - `kornichon-compose`: `ComposeScenarioRunner.run` now returns a `TestResult` and delivers the
   scenario results through an `onResults` callback. On wasmJs `runComposeUiTest` is asynchronous,
   so the previous synchronous `List<ScenarioResult>` return value was produced before the scenarios
@@ -29,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `kornichon-gradle-plugin`: Gradle plugin `org.audux.kornichon` that embeds every `*.feature` file
+  under `src/commonTest/resources/features` as a Kotlin string constant (`Features.Login`) and adds
+  the generated source to the `commonTest` source set. It escapes Gherkin docstrings (`"""`) and
+  `$` interpolation, sorts files by relative path for reproducible output, supports subdirectories
+  (`auth/reset-password.feature` becomes `Features.AuthResetPassword`) and splits very large files
+  into multiple string literals. The `kornichon { }` extension configures `featuresDir`,
+  `packageName` and `objectName`.
 - `kornichon-core`: Cucumber-style `ConsoleReporter` and per-step results (`StepResult`,
   `StepStatus`, `ScenarioResult.steps`, `ScenarioResult.tags`). `ConsoleReporter` implements
   `StreamingReporter`, so scenarios and steps are printed as they run. `ScenarioRunner.run` and
@@ -56,8 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `kornichon-compose`: adapter that runs each scenario inside `runComposeUiTest` with a fresh
   world.
 - `samples/login`: example consumer with user-defined steps and a custom parameter type. Its
-  feature lives in a real `src/commonTest/resources/features/login.feature` file (embedded as a
-  generated Kotlin constant at build time) so it can be opened in an IDE with the Kornichon plugin.
+  feature lives in a real `src/commonTest/resources/features/login.feature` file (embedded as the
+  generated `Features.Login` constant by the Kornichon Gradle plugin) so it can be opened in an IDE
+  with the Kornichon plugin.
 - Convention plugins `kornichon.kmp-library`, `kornichon.compose-library`,
   `kornichon.publishing` and `kornichon.intellij-plugin`.
 - ABI validation (JVM + klib) for all published modules.

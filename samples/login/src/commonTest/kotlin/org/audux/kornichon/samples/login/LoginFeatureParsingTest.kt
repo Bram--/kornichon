@@ -12,7 +12,7 @@ import org.audux.kornichon.expressions.gherkin.GherkinParser
 class LoginFeatureParsingTest {
     @Test
     fun parsesTheLoginFeature() {
-        val feature = GherkinParser.parse(GeneratedFeatures.Login)
+        val feature = GherkinParser.parse(Features.Login)
         assertEquals("Signing in", feature.name)
         assertEquals(1, feature.background.size)
         assertEquals(2, feature.scenarios.size)

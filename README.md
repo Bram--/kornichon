@@ -67,6 +67,7 @@ val counterSteps = steps<CounterWorld> {
 - **Tag filtering:** `@smoke and not @slow`, with `and`, `or`, `not` and parentheses.
 - **Dry runs and snippets:** find undefined steps and generate the code for them.
 - **Readable reports:** Cucumber-style console output, plus an API for custom reporters.
+- **Gradle plugin:** embeds `*.feature` files as Kotlin constants for Kotlin Multiplatform tests.
 - **IntelliJ plugin:** syntax highlighting, step navigation, completion and unresolved-step
   warnings for `.feature` files. See [IntelliJ plugin](#intellij-plugin).
 - **Multiplatform:** Android, iOS, wasmJs and JVM. See [supported targets](#supported-targets).
@@ -101,6 +102,38 @@ To use the expression compiler and Gherkin parser on their own, depend on
 `org.audux.kornichon:kornichon-expressions`. `kornichon-core` exposes
 `kornichon-expressions` transitively, so `GherkinParser` and `ExpressionCompiler` are available
 with just `kornichon-core`.
+
+### Feature files with the Gradle plugin
+
+Kotlin Multiplatform test resources are not readable on Native or Wasm, so Kornichon ships a small
+Gradle plugin that embeds each `*.feature` file as a Kotlin string constant. Apply it alongside the
+Kotlin Multiplatform plugin:
+
+```kotlin
+plugins {
+    kotlin("multiplatform")
+    id("org.audux.kornichon") version "0.2.0"
+}
+
+// Optional: the default package is org.audux.kornichon.generated.
+kornichon {
+    packageName = "com.example.features"
+}
+```
+
+Every `*.feature` file under `src/commonTest/resources/features` is then available as a constant on
+the generated object. For example, `login.feature` becomes `Features.Login` and
+`auth/reset-password.feature` becomes `Features.AuthResetPassword`. The plugin adds the generated
+source to the `commonTest` source set and wires the task dependency, so you only need to write the
+feature file and the step definitions.
+
+The defaults are `featuresDir = src/commonTest/resources/features`,
+`packageName = org.audux.kornichon.generated` and `objectName = Features`. All three can be
+overridden in the `kornichon { }` block.
+
+The plugin requires the Kotlin Multiplatform plugin. In a multi-module build where the Kotlin plugin
+is declared in the root project with `apply false`, declare `id("org.audux.kornichon")` there with
+`apply false` too, so both plugins share the same classloader.
 
 ## IntelliJ plugin
 
@@ -251,11 +284,10 @@ Feature: Signing in
     Then I see the greeting "Welcome, Alice"
 ```
 
-Kotlin Multiplatform test resources are not readable on Native or Wasm, so the sample embeds each
-`.feature` file as a generated Kotlin constant (`GeneratedFeatures.Login`) at build time. You need
-to set up that code generation yourself; see the `generateFeatureSources` task in
-[`samples/login/build.gradle.kts`](samples/login/build.gradle.kts). The `.feature` file stays the
-single source of truth.
+Kotlin Multiplatform test resources are not readable on Native or Wasm, so the Kornichon Gradle
+plugin embeds each `.feature` file as a generated Kotlin constant (`Features.Login`) at build time.
+Apply `id("org.audux.kornichon")` as shown in [Installation](#installation); the plugin adds the
+generated source to `commonTest`. The `.feature` file stays the single source of truth.
 
 `src/commonTest/kotlin/.../LoginSteps.kt`:
 
@@ -290,7 +322,7 @@ val loginSteps = composeSteps {
 class LoginFeatureTest : ComposeTestBase() {
     @Test
     fun runsTheLoginFeature(): TestResult {
-        val feature = GherkinParser.parse(GeneratedFeatures.Login)
+        val feature = GherkinParser.parse(Features.Login)
         return ComposeScenarioRunner(loginSteps).run(feature) { results ->
             results.forEach { result ->
                 assertTrue(

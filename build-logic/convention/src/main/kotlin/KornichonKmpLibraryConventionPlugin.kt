@@ -35,7 +35,8 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
             pluginManager.apply("kornichon.ktfmt")
             pluginManager.apply("jacoco")
 
-            val kornichon = extensions.create("kornichon", KornichonExtension::class.java)
+            val kornichonLibrary =
+                extensions.create("kornichonLibrary", KornichonLibraryExtension::class.java)
             val kotlin = extensions.getByType(KotlinMultiplatformExtension::class.java)
             val catalog = libs()
 
@@ -69,7 +70,7 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                     instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 }
 
-            kornichon.onAndroidNamespaceChanged = { android.namespace = it }
+            kornichonLibrary.onAndroidNamespaceChanged = { android.namespace = it }
 
             kotlin.apply {
                 explicitApi()
@@ -163,7 +164,7 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                     }
             }
 
-            kornichon.onJvmEnabled = {
+            kornichonLibrary.onJvmEnabled = {
                 kotlin.jvm {
                     compilerOptions {
                         jvmTarget.set(JvmTarget.JVM_17)
@@ -181,7 +182,7 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
             // common tests on the Android host. Generate a JaCoCo report for that target so
             // SonarQube can measure coverage for those modules too.
             afterEvaluate {
-                if (!kornichon.jvm) {
+                if (!kornichonLibrary.jvm) {
                     val androidTarget = kotlin.targets.findByName("android")
                     if (androidTarget != null) {
                         registerJacocoReport(

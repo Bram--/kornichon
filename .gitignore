@@ -2,7 +2,8 @@
 .gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
-# Included build (build-logic) has its own .gradle/ and build/, covered above.
+# Included builds (build-logic, kornichon-gradle-plugin) have their own .gradle/ and build/,
+# covered above.
 
 # Kotlin 2.x per-project data (daemon session files, error logs)
 .kotlin/

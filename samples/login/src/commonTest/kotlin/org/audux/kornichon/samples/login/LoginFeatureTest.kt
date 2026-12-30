@@ -12,7 +12,7 @@ import org.audux.kornichon.expressions.gherkin.GherkinParser
 class LoginFeatureTest : SampleComposeTestBase() {
     @Test
     fun runsTheLoginFeature(): TestResult {
-        val feature = GherkinParser.parse(GeneratedFeatures.Login)
+        val feature = GherkinParser.parse(Features.Login)
         val runner = ComposeScenarioRunner(loginSteps)
         return runner.run(feature, reporter = ConsoleReporter()) { results ->
             // 2 scenarios + 2 outline examples.

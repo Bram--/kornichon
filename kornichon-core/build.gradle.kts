@@ -3,7 +3,7 @@ plugins {
     id("kornichon.publishing")
 }
 
-kornichon {
+kornichonLibrary {
     jvm = true
 }
 

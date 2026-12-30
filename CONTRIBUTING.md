@@ -17,6 +17,7 @@ Thanks for your interest in Kornichon. This guide covers the essentials; see
 ```sh
 ./gradlew build          # build everything available on this OS
 ./gradlew allTests       # run tests on every target
+./gradlew -p kornichon-gradle-plugin build  # build and test the Gradle plugin
 ```
 
 Prefer module-scoped tasks while iterating, e.g. `./gradlew :kornichon-core:jvmTest`.
@@ -29,6 +30,7 @@ Prefer module-scoped tasks while iterating, e.g. `./gradlew :kornichon-core:jvmT
 | `kornichon-expressions/` | Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
 | `kornichon-core/` | `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run, console reporter |
 | `kornichon-compose/` | Runs scenarios inside `runComposeUiTest` |
+| `kornichon-gradle-plugin/` | Gradle plugin `org.audux.kornichon` that embeds `*.feature` files as Kotlin constants and wires them into `commonTest`. Included build, not a root subproject. |
 | `kornichon-intellij/` | JVM-only IntelliJ Platform plugin (syntax highlighting, step navigation, gutter icon, completion, unresolved-step warning). **Not published.** |
 | `samples/login/` | Example consumer with user-defined steps. Not published. |
 | `*/api/` | Committed ABI dumps. Don't hand-edit. |
@@ -92,9 +94,11 @@ Formatting and analysis commands are listed above.
 ## Before you say "done"
 
 1. `./gradlew build allTests` passes. State which OS you ran it on and which targets ran.
-2. The ABI check passes. If dumps changed, list the API changes.
-3. If you touched publishing or module structure: `publishToMavenLocal` and the sample in
+2. `./gradlew -p kornichon-gradle-plugin build` passes. The plugin is an included build, so the
+   root `build` does not run its tests.
+3. The ABI check passes. If dumps changed, list the API changes.
+4. If you touched publishing or module structure: `publishToMavenLocal` and the sample in
    `useMavenLocal` mode both pass.
-4. `git status` shows no build outputs or IDE files.
-5. `CHANGELOG.md` has an entry under `## [Unreleased]` for user-visible changes.
-6. `AGENTS.md` is still accurate.
+5. `git status` shows no build outputs or IDE files.
+6. `CHANGELOG.md` has an entry under `## [Unreleased]` for user-visible changes.
+7. `AGENTS.md` is still accurate.
