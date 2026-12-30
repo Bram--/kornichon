@@ -46,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   had run (every scenario was reported as `PASSED`). Return the `TestResult` from the test function
   and assert inside the callback. `kornichon-compose` now depends on `kotlinx-coroutines-test`
   1.11.0 so the per-scenario `TestResult`s can be chained on wasmJs.
-- `kornichon-intellij`: bumped the plugin version to `0.2.0`. The module now reads `pluginVersion`
+- `kornichon-intellij`: bumped the plugin version to `0.2.1`. The module now reads `pluginVersion`
   from its own `gradle.properties` explicitly, because the IntelliJ Platform Gradle Plugin resolves
   the property from the root project and otherwise left the version at the default.
 - CI: GitHub Actions in `ci.yml`, `publish.yml` and `sonar.yml` are pinned to full commit SHAs

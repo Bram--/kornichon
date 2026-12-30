@@ -84,10 +84,10 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             // The engine: expressions, Gherkin parser, step registry and runner.
-            implementation("org.audux.kornichon:kornichon-core:0.2.0")
+            implementation("org.audux.kornichon:kornichon-core:0.2.1")
 
             // Optional: run scenarios as Compose UI tests.
-            implementation("org.audux.kornichon:kornichon-compose:0.2.0")
+            implementation("org.audux.kornichon:kornichon-compose:0.2.1")
         }
     }
 }
@@ -97,7 +97,7 @@ kotlin {
 > If your project has a `jvm()` target, add it to the supported targets' test source sets
 > instead of `commonTest`.
 
-The current release is `0.2.0`; see
+The current release is `0.2.1`; see
 [Maven Central](https://central.sonatype.com/artifact/org.audux.kornichon/kornichon-core) for the
 latest version. In a JVM-only or Android-only project, use `testImplementation` instead.
 
@@ -115,7 +115,7 @@ Kotlin Multiplatform plugin:
 ```kotlin
 plugins {
     kotlin("multiplatform")
-    id("org.audux.kornichon") version "0.2.0"
+    id("org.audux.kornichon") version "0.2.1"
 }
 
 // Optional: the default package is org.audux.kornichon.generated.
