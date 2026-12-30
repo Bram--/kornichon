@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   workflow, a FAQ and a longer set of examples. Publishing, repository layout, formatting and build
   tooling docs moved to `RELEASING.md` and `CONTRIBUTING.md`. Maven POM descriptions now mention
   Gherkin/Cucumber-style BDD testing for Kotlin Multiplatform.
+- Docs: the README now documents the IntelliJ plugin (syntax highlighting, step navigation,
+  completion and unresolved-step warnings) and links to the JetBrains Marketplace.
 
 ### Added
 

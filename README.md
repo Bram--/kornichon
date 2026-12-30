@@ -16,6 +16,7 @@ Compose Multiplatform UI tests.
 [Working with AI agents](#bdd-for-ai-coding-agents) ·
 [Features](#features) ·
 [Installation](#installation) ·
+[IntelliJ plugin](#intellij-plugin) ·
 [Examples](#examples) ·
 [Supported targets](#supported-targets)
 
@@ -66,6 +67,8 @@ val counterSteps = steps<CounterWorld> {
 - **Tag filtering:** `@smoke and not @slow`, with `and`, `or`, `not` and parentheses.
 - **Dry runs and snippets:** find undefined steps and generate the code for them.
 - **Readable reports:** Cucumber-style console output, plus an API for custom reporters.
+- **IntelliJ plugin:** syntax highlighting, step navigation, completion and unresolved-step
+  warnings for `.feature` files. See [IntelliJ plugin](#intellij-plugin).
 - **Multiplatform:** Android, iOS, wasmJs and JVM. See [supported targets](#supported-targets).
 
 ## Installation
@@ -98,6 +101,27 @@ To use the expression compiler and Gherkin parser on their own, depend on
 `org.audux.kornichon:kornichon-expressions`. `kornichon-core` exposes
 `kornichon-expressions` transitively, so `GherkinParser` and `ExpressionCompiler` are available
 with just `kornichon-core`.
+
+## IntelliJ plugin
+
+The `kornichon-intellij` module is a JVM-only IntelliJ Platform plugin that adds IDE support for
+Kornichon feature files. It is a developer tool and is not published to Maven Central.
+
+- **Syntax highlighting** for `*.feature` files: feature/scenario keywords, step keywords, step
+  text, tags, comments and example tables, with a configurable colour scheme.
+- **Go to Declaration** from a step to the `Given`/`When`/`Then`/`And`/`But` string literal in its
+  `steps { }` block, plus a gutter icon on resolved steps.
+- **Completion** of the step expressions declared in the project.
+- **Unresolved-step warning** on a step that matches no declaration, mirroring the runtime dry-run
+  report.
+
+The plugin reuses `kornichon-expressions` for step matching, so the IDE and the runtime agree on
+which step text matches which expression. Step expressions must be string literals for the plugin to
+index them.
+
+Install it from the [JetBrains Marketplace](https://plugins.jetbrains.com/search?search=Kornichon)
+(search for "Kornichon", plugin ID `org.audux.kornichon.ide`), or build it from source with
+`./gradlew :kornichon-intellij:buildPlugin`.
 
 ## Working with AI agents
 
