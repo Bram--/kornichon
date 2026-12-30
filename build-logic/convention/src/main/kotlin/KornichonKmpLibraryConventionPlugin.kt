@@ -40,7 +40,8 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
             val kotlin = extensions.getByType(KotlinMultiplatformExtension::class.java)
             val catalog = libs()
 
-            val defaultNamespace = "org.audux.kornichon.${name.replace('-', '.')}"
+            val defaultNamespace =
+                "org.audux.kornichon." + path.removePrefix(":").replace(':', '.').replace('-', '.')
             val android =
                 kotlin.extensions.getByType(KotlinMultiplatformAndroidLibraryExtension::class.java)
             android.namespace = defaultNamespace

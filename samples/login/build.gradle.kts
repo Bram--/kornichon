@@ -3,10 +3,6 @@ plugins {
     id("org.audux.kornichon")
 }
 
-kornichonLibrary {
-    androidNamespace = "org.audux.kornichon.samples.login"
-}
-
 kornichon {
     packageName = "org.audux.kornichon.samples.login"
 }

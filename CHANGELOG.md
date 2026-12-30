@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `samples/login`: now uses the `org.audux.kornichon` Gradle plugin instead of a hand-written
   `generateFeatureSources` task, and reads the generated `Features.Login` constant. The internal
   `kornichon.kmp-library` convention extension was renamed from `kornichon` to `kornichonLibrary`
-  so it does not clash with the published plugin's `kornichon` extension.
+  so it does not clash with the published plugin's `kornichon` extension. The default Android
+  namespace is now derived from the Gradle project path, so the sample no longer needs an
+  `androidNamespace` override.
 - `kornichon-compose`: `ComposeScenarioRunner.run` now returns a `TestResult` and delivers the
   scenario results through an `onResults` callback. On wasmJs `runComposeUiTest` is asynchronous,
   so the previous synchronous `List<ScenarioResult>` return value was produced before the scenarios
