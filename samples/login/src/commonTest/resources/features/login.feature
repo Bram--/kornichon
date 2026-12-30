@@ -6,14 +6,14 @@ Feature: Signing in
 
   @happy
   Scenario: Sign in with valid credentials
-    When I enter the email "Alice"
+    When I enter the email "alice@example.com"
     And I enter the password "wonderland"
     And I submit the form
     Then I see the greeting "Welcome, Alice"
 
   @sad
   Scenario: Sign in with an invalid password
-    When I enter the email "Alice"
+    When I enter the email "alice@example.com"
     And I enter the password "nope"
     And I submit the form
     Then I see the error "Invalid credentials"
@@ -25,6 +25,6 @@ Feature: Signing in
     Then I see the greeting "<greeting>"
 
     Examples:
-      | email | password   | greeting        |
-      | Alice | wonderland | Welcome, Alice  |
-      | Bob   | builder    | Welcome, Bob    |
+      | email             | password   | greeting       |
+      | alice@example.com | wonderland | Welcome, Alice |
+      | bob@example.com   | builder    | Welcome, Bob   |

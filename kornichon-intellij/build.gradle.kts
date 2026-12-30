@@ -37,7 +37,7 @@ val pluginVersion: String =
             .firstOrNull { it.trim().startsWith("pluginVersion") }
             ?.substringAfter("=")
             ?.trim()
-        ?: "0.1.0"
+        ?: "0.2.0"
 
 intellijPlatform {
     pluginConfiguration {

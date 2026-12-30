@@ -7,7 +7,7 @@ import org.audux.kornichon.expressions.gherkin.GherkinParser
 
 /**
  * Pure-logic tests for the sample that run on every target, including the Android host. The
- * UI-driving test lives in [LoginFeatureTest] and runs on iOS, wasmJs and devices.
+ * UI-driving test lives in [LoginFeatureTest] and runs on Android host, iOS, wasmJs and devices.
  */
 class LoginFeatureParsingTest {
     @Test
@@ -22,8 +22,8 @@ class LoginFeatureParsingTest {
 
     @Test
     fun resolvesKnownUsers() {
-        assertEquals("Alice", Fixtures.user("Alice"))
-        assertEquals("wonderland", Fixtures.passwordFor("Alice"))
-        assertTrue(Fixtures.user("Mallory") == null)
+        assertEquals("Alice", Fixtures.user("alice@example.com"))
+        assertEquals("wonderland", Fixtures.passwordFor("alice@example.com"))
+        assertTrue(Fixtures.user("mallory@example.com") == null)
     }
 }

@@ -10,18 +10,18 @@ import org.audux.kornichon.compose.composeSteps
 /**
  * The sample's user-defined steps. These live in the sample, never in the published library.
  *
- * The `{user}` parameter type is also user-defined: it resolves a name to a known user.
+ * The `{user}` parameter type is also user-defined: it resolves an email to a known user.
  */
 @OptIn(ExperimentalTestApi::class)
 val loginSteps = composeSteps {
-    parameterType("user", "[A-Z][a-z]+") { Fixtures.user(it) }
+    parameterType("user", "[a-z]+@example\\.com") { Fixtures.user(it) }
 
     Given("the login screen is shown") {
         composeTest.setContent {
             LoginScreen(
                 onSignIn = { email, password ->
                     val user = Fixtures.user(email)
-                    if (user != null && Fixtures.passwordFor(user) == password) {
+                    if (user != null && Fixtures.passwordFor(email) == password) {
                         "Welcome, $user"
                     } else {
                         null

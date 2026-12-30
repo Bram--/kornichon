@@ -1,102 +1,568 @@
-# Kornichon
+# Kornichon: Gherkin BDD testing for Kotlin Multiplatform
+
+[![SonarCloud Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=audux-ltd_kornichon&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=audux-ltd_kornichon)
+[![CI](https://github.com/Bram--/kornichon/actions/workflows/ci.yml/badge.svg)](https://github.com/Bram--/kornichon/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/org.audux.kornichon/kornichon-core.svg?label=maven%20central)](https://central.sonatype.com/artifact/org.audux.kornichon/kornichon-core)
 
 **Small gherkins for Kotlin Multiplatform.**
 
-Kornichon is a small Gherkin/Cucumber-style BDD **engine** for Kotlin Multiplatform. It gives
-you expression matching, a Gherkin parser, a step-registry DSL, a scenario runner and a Compose
-UI Test adapter. **You write your own steps** — Kornichon ships no domain-specific steps,
-phrases or parameter types.
+Kornichon is a lightweight, Cucumber-style BDD testing library for Kotlin Multiplatform (KMP).
+Write Gherkin `.feature` files in plain English, implement the steps in Kotlin, and run them on
+Android, iOS, WebAssembly and the JVM. An optional adapter runs the same scenarios as
+Compose Multiplatform UI tests.
+
+**You write your own steps.** Kornichon ships no domain-specific steps, phrases or parameter types.
+
+[Working with AI agents](#bdd-for-ai-coding-agents) ·
+[Features](#features) ·
+[Installation](#installation) ·
+[Examples](#examples) ·
+[Supported targets](#supported-targets)
+
+## BDD for AI coding agents
+
+AI agents write code faster than most people can review it. The hard part is knowing **what** was
+built and **how** it was done. Kornichon gives you a short, readable place to check each:
+
+| Question | Where to look |
+|---|---|
+| What should the app do? | The `.feature` file, in plain English |
+| How is that checked? | The step definitions, in a few lines of Kotlin |
+| Does it work? | The scenario results, step by step |
+
+The feature file describes the behaviour:
+
+```gherkin
+Feature: Counter
+  Scenario: Add two numbers
+    Given the counter starts at 1
+    When I add 2
+    Then the counter is 3
+```
+
+The step definitions show exactly what each sentence does:
+
+```kotlin
+val counterSteps = steps<CounterWorld> {
+    Given("the counter starts at {int}") { start: Int -> count = start }
+    When("I add {int}") { amount: Int -> count += amount }
+    Then("the counter is {int}") { expected: Int ->
+        check(count == expected) { "Expected $expected but was $count" }
+    }
+}
+```
+
+## Features
+
+- **Gherkin parser:** `Feature`, `Background`, `Scenario`, `Scenario Outline` with `Examples`,
+  tags, `Given`/`When`/`Then`/`And`/`But`, comments and blank lines.
+- **Cucumber-style expressions:** built-in `{string}`, `{int}`, `{float}` and `{word}`, plus custom
+  parameter types, inline regexes, optional groups and alternatives.
+- **Kotlin step definition DSL:** `steps {}` and `composeSteps {}` with typed arguments and a world
+  receiver.
+- **Compose UI testing:** `ComposeScenarioRunner` runs each scenario inside `runComposeUiTest`
+  with a fresh `ComposeWorld`.
+- **Isolated scenarios:** a fresh world per scenario, so state never leaks.
+- **Tag filtering:** `@smoke and not @slow`, with `and`, `or`, `not` and parentheses.
+- **Dry runs and snippets:** find undefined steps and generate the code for them.
+- **Readable reports:** Cucumber-style console output, plus an API for custom reporters.
+- **Multiplatform:** Android, iOS, wasmJs and JVM. See [supported targets](#supported-targets).
 
 ## Installation
 
-```kotlin
-dependencies {
-    // The engine: expressions, Gherkin parser, step registry, runner.
-    implementation("org.audux.kornichon:kornichon-core:0.1.0-SNAPSHOT")
-
-    // Optional: run scenarios inside a Compose UI test.
-    implementation("org.audux.kornichon:kornichon-compose:0.1.0-SNAPSHOT")
-
-    // Optional: use the expression compiler and Gherkin parser on their own.
-    implementation("org.audux.kornichon:kornichon-expressions:0.1.0-SNAPSHOT")
-}
-```
-
-## Quick start
-
-Define your own steps with the `steps {}` DSL. Step expressions are plain string literals so a
-future IDE plugin can index them statically.
+Add Kornichon to your common test source set:
 
 ```kotlin
-class AppWorld {
-    var greeting: String? = null
-}
+kotlin {
+    sourceSets {
+        commonTest.dependencies {
+            // The engine: expressions, Gherkin parser, step registry and runner.
+            implementation("org.audux.kornichon:kornichon-core:0.2.0")
 
-val authSteps = steps<AppWorld> {
-    Given("I am on the login screen") { launchApp() }
-    When("I sign in as {string} with password {string}") { email: String, password: String ->
-        login.signIn(email, password)
-    }
-    Then("I see the greeting {string}") { expected: String ->
-        check(greeting == expected) { "Expected '$expected' but was '$greeting'" }
+            // Optional: run scenarios as Compose UI tests.
+            implementation("org.audux.kornichon:kornichon-compose:0.2.0")
+        }
     }
 }
 ```
 
-Register your own parameter types too:
+> **Note:** `kornichon-compose` supports Android, iOS and wasmJs, but not Compose Desktop (JVM).
+> If your project has a `jvm()` target, add it to the supported targets' test source sets
+> instead of `commonTest`.
+
+The current release is `0.2.0`; see
+[Maven Central](https://central.sonatype.com/artifact/org.audux.kornichon/kornichon-core) for the
+latest version. In a JVM-only or Android-only project, use `testImplementation` instead.
+
+To use the expression compiler and Gherkin parser on their own, depend on
+`org.audux.kornichon:kornichon-expressions`. `kornichon-core` exposes
+`kornichon-expressions` transitively, so `GherkinParser` and `ExpressionCompiler` are available
+with just `kornichon-core`.
+
+## Working with AI agents
+
+### A workflow for agents
+
+1. **Agree on the behaviour.** Ask the agent to write or update the `.feature` file first, and
+   review it before any code is written.
+2. **Find the gaps.** `DryRunReporter` lists undefined steps and generates a `steps {}` snippet.
+3. **Implement.** The agent writes the step definitions and the feature code.
+4. **Verify.** Run the scenarios, then review the step definitions, especially the `Then` steps.
+
+A passing scenario is only as trustworthy as its steps. An empty `Then` body always passes, so
+check that each one makes a real assertion.
+
+### Instructions for your `AGENTS.md`
+
+```markdown
+- Describe new behaviour in a `.feature` file before implementing it.
+- Reuse existing step definitions before adding new ones.
+- Every `Then` step must assert an observable result. Never leave a step body empty.
+- Do not edit or delete a scenario to make a test pass without asking first.
+- Run the scenarios and report any failed or undefined steps.
+```
+
+## Examples
+
+### Feature file syntax
+
+Kornichon parses the subset of Gherkin it needs. A feature can have tags, a description, a
+`Background`, `Scenario`s and `Scenario Outline`s with `Examples`:
+
+```gherkin
+@login
+Feature: Signing in
+  Users can sign in with an email and password.
+
+  Background:
+    Given the login screen is shown
+
+  @smoke @happy
+  Scenario: Sign in with valid credentials
+    When I enter the email "alice@example.com"
+    And I enter the password "wonderland"
+    And I submit the form
+    Then I see the greeting "Welcome, Alice"
+
+  @slow
+  Scenario Outline: Sign in as different users
+    When I enter the email "<email>"
+    And I enter the password "<password>"
+    And I submit the form
+    Then I see the greeting "<greeting>"
+
+    Examples:
+      | email             | password   | greeting       |
+      | alice@example.com | wonderland | Welcome, Alice |
+      | bob@example.com   | builder    | Welcome, Bob   |
+```
+
+`Background` steps are prepended to every scenario and outline, so they run once per scenario with
+that scenario's fresh world. Each `Examples` row becomes a scenario named
+`Sign in as different users [alice@example.com, wonderland, Welcome, Alice]`; each row substitutes
+`<placeholder>` tokens in the step text. The parsed outline is available on `Feature.outlines` with
+`exampleHeaders` and `examples`. Comments start with `#`; blank lines are ignored.
+
+### Kotlin BDD tests without Compose
+
+Use `steps {}` and `ScenarioRunner` when the feature does not drive a Compose UI. This works on
+JVM, Android, iOS and wasmJs and does not depend on `kornichon-compose`.
 
 ```kotlin
-val steps = steps<AppWorld> {
-    parameterType("user", "[A-Z][a-z]+") { Fixtures.user(it) }
-    Given("I am signed in as {user}") { user: String -> signIn(user) }
+class CounterWorld {
+    var count: Int = 0
 }
-```
 
-Parameter types are resolved **after** all glue is registered, so the order in which you
-register steps and parameter types does not matter.
-
-Run a feature:
-
-```kotlin
-val feature = GherkinParser.parse(featureText)
-val runner = ScenarioRunner(authSteps) { AppWorld() }
-val result = runner.run(feature, TagFilter.parse("@smoke and not @slow"))
-check(result.passed) { result.scenarios.filter { it.status != ScenarioStatus.PASSED } }
-```
-
-### Compose UI tests
-
-`kornichon-compose` runs each scenario inside `runComposeUiTest` with a fresh world:
-
-```kotlin
-val steps = composeSteps {
-    Given("the login screen is shown") {
-        composeTest.setContent { LoginScreen(onSignIn = ::signIn) }
+val counterSteps = steps<CounterWorld> {
+    Given("the counter starts at {int}") { start: Int ->
+        count = start
     }
-    When("I enter the email {string}") { email: String ->
-        composeTest.onNodeWithTag("email").performTextInput(email)
+
+    When("I add {int}") { amount: Int ->
+        count += amount
+    }
+
+    Then("the counter is {int}") { expected: Int ->
+        check(count == expected) { "Expected $expected but was $count" }
     }
 }
 
 @Test
-fun runsTheLoginFeature(): TestResult =
-    ComposeScenarioRunner(steps).run(GherkinParser.parse(featureText)) { results ->
-        check(results.all { it.status == ScenarioStatus.PASSED }) { results }
-    }
+fun runsTheCounterFeature() {
+    val feature = GherkinParser.parse(
+        """
+        Feature: Counter
+          Scenario: Add two numbers
+            Given the counter starts at 1
+            When I add 2
+            Then the counter is 3
+        """.trimIndent(),
+    )
+    val result = ScenarioRunner(counterSteps) { CounterWorld() }.run(feature)
+    assertTrue(result.passed, result.scenarios.toString())
+}
 ```
 
-`run` returns a `TestResult` and delivers the results through the `onResults` callback. On JVM and
-Native the scenarios run synchronously and the callback runs before `run` returns. On wasmJs
-`runComposeUiTest` is asynchronous, so return the `TestResult` from the test function and assert
-inside the callback.
+`ScenarioRunner` freezes the registry in its constructor. The world factory is called once per
+scenario, so scenarios never share state.
 
-### Console output
+### Compose Multiplatform UI tests with Gherkin
+
+Put the feature, steps and test in `commonTest` so they run on Android, iOS and wasmJs.
+
+`src/commonTest/resources/features/login.feature`:
+
+```gherkin
+@login
+Feature: Signing in
+
+  Background:
+    Given the login screen is shown
+
+  @happy
+  Scenario: Sign in with valid credentials
+    When I enter the email "alice@example.com"
+    And I enter the password "wonderland"
+    And I submit the form
+    Then I see the greeting "Welcome, Alice"
+```
+
+Kotlin Multiplatform test resources are not readable on Native or Wasm, so the sample embeds each
+`.feature` file as a generated Kotlin constant (`GeneratedFeatures.Login`) at build time. You need
+to set up that code generation yourself; see the `generateFeatureSources` task in
+[`samples/login/build.gradle.kts`](samples/login/build.gradle.kts). The `.feature` file stays the
+single source of truth.
+
+`src/commonTest/kotlin/.../LoginSteps.kt`:
+
+```kotlin
+@OptIn(ExperimentalTestApi::class)
+val loginSteps = composeSteps {
+    Given("the login screen is shown") {
+        composeTest.setContent { LoginScreen(onSignIn = ::signIn) }
+    }
+
+    When("I enter the email {string}") { email: String ->
+        composeTest.onNodeWithTag("email").performTextInput(email)
+    }
+
+    When("I enter the password {string}") { password: String ->
+        composeTest.onNodeWithTag("password").performTextInput(password)
+    }
+
+    When("I submit the form") {
+        composeTest.onNodeWithTag("submit").performClick()
+    }
+
+    Then("I see the greeting {string}") { greeting: String ->
+        composeTest.onNodeWithTag("greeting").assertTextEquals(greeting)
+    }
+}
+```
+
+`src/commonTest/kotlin/.../LoginFeatureTest.kt`:
+
+```kotlin
+class LoginFeatureTest : ComposeTestBase() {
+    @Test
+    fun runsTheLoginFeature(): TestResult {
+        val feature = GherkinParser.parse(GeneratedFeatures.Login)
+        return ComposeScenarioRunner(loginSteps).run(feature) { results ->
+            results.forEach { result ->
+                assertTrue(
+                    result.status == ScenarioStatus.PASSED,
+                    "Scenario '${result.name}' was ${result.status} at step '${result.failingStep}'",
+                )
+            }
+        }
+    }
+}
+```
+
+`ComposeTestBase` is a small `expect`/`actual` class you provide in your test sources. On Android
+host tests it must run under Robolectric; on every other target it is a plain class:
+
+```kotlin
+// src/commonTest/kotlin/.../ComposeTestBase.kt
+expect abstract class ComposeTestBase()
+
+// src/androidHostTest/kotlin/.../ComposeTestBase.android.kt
+@RunWith(RobolectricTestRunner::class)
+actual abstract class ComposeTestBase actual constructor()
+
+// src/androidDeviceTest, src/iosTest, src/wasmJsTest
+actual abstract class ComposeTestBase actual constructor()
+```
+
+Android host tests need `org.robolectric:robolectric` and
+`androidx.compose.ui:ui-test-manifest` on the `androidHostTest` classpath. The sample uses a
+`KornichonRobolectricTestRunner` to filter Robolectric's SDK 36/37 Java 21 warnings.
+
+`ComposeScenarioRunner.run` returns a `TestResult` and delivers the results through the
+`onResults` callback. On Android and iOS the scenarios run synchronously and the callback runs
+before `run` returns. On wasmJs `runComposeUiTest` is asynchronous, so return the `TestResult`
+from the test function and assert inside the callback.
+
+### Android Compose UI tests with Robolectric or a device
+
+Put the test in `src/androidHostTest` to run it on the JVM under Robolectric, or in
+`src/androidDeviceTest` to run it on an emulator or device. The feature text can be inline or in a
+resource file in that source set.
+
+`src/androidHostTest/kotlin/.../AndroidOnlyFeatureTest.kt`:
+
+```kotlin
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class AndroidOnlyFeatureTest {
+    @Test
+    fun runsOnAndroidHost(): TestResult {
+        val feature = GherkinParser.parse(
+            """
+            Feature: Android only
+              Scenario: Uses an Android API
+                Given the Android API level is at least 24
+                Then the Android label is shown
+            """.trimIndent(),
+        )
+        val steps = composeSteps {
+            Given("the Android API level is at least {int}") { level: Int ->
+                assertTrue(Build.VERSION.SDK_INT >= level)
+            }
+            Then("the Android label is shown") {
+                composeTest.setContent { Text("Android") }
+                composeTest.onNodeWithText("Android").assertExists()
+            }
+        }
+        return ComposeScenarioRunner(steps).run(feature) { results ->
+            assertTrue(results.all { it.status == ScenarioStatus.PASSED })
+        }
+    }
+}
+```
+
+For `src/androidDeviceTest`, drop `@RunWith(RobolectricTestRunner::class)` and run the test on a
+device or emulator:
+
+```sh
+./gradlew :app:connectedAndroidDeviceTest
+```
+
+The sample's convention plugin sets `sourceSetTreeName = "test"` on the Android device test
+compilation so `androidDeviceTest` can see `commonTest`.
+
+### Kotlin/Wasm browser tests
+
+Put the test in `src/wasmJsTest`. It runs in a browser through Karma and Chrome/Chromium.
+
+`src/wasmJsTest/kotlin/.../WasmOnlyFeatureTest.kt`:
+
+```kotlin
+@OptIn(ExperimentalTestApi::class)
+class WasmOnlyFeatureTest {
+    @Test
+    fun runsInTheBrowser(): TestResult {
+        val feature = GherkinParser.parse(
+            """
+            Feature: Browser only
+              Scenario: Renders in the browser
+                Given the browser label is shown
+                Then the browser label is visible
+            """.trimIndent(),
+        )
+        val steps = composeSteps {
+            Given("the browser label is shown") {
+                composeTest.setContent { Text("wasmJs") }
+            }
+            Then("the browser label is visible") {
+                composeTest.onNodeWithText("wasmJs").assertExists()
+            }
+        }
+        return ComposeScenarioRunner(steps).run(feature) { results ->
+            assertTrue(results.all { it.status == ScenarioStatus.PASSED })
+        }
+    }
+}
+```
+
+On wasmJs `runComposeUiTest` is asynchronous, so return the `TestResult` from the test function
+and assert inside `onResults`. Run it with:
+
+```sh
+./gradlew :app:wasmJsBrowserTest
+```
+
+### iOS simulator tests
+
+Put the test in `src/iosTest`. It runs on the iOS simulator on macOS; on Linux the iOS targets are
+skipped.
+
+`src/iosTest/kotlin/.../IosOnlyFeatureTest.kt`:
+
+```kotlin
+@OptIn(ExperimentalTestApi::class)
+class IosOnlyFeatureTest {
+    @Test
+    fun runsOnIos(): TestResult {
+        val feature = GherkinParser.parse(
+            """
+            Feature: iOS only
+              Scenario: Renders on iOS
+                Given the iOS label is shown
+                Then the iOS label is visible
+            """.trimIndent(),
+        )
+        val steps = composeSteps {
+            Given("the iOS label is shown") {
+                composeTest.setContent { Text("iOS") }
+            }
+            Then("the iOS label is visible") {
+                composeTest.onNodeWithText("iOS").assertExists()
+            }
+        }
+        return ComposeScenarioRunner(steps).run(feature) { results ->
+            assertTrue(results.all { it.status == ScenarioStatus.PASSED })
+        }
+    }
+}
+```
+
+Run it with:
+
+```sh
+./gradlew :app:iosSimulatorArm64Test
+```
+
+### One feature, platform-specific steps
+
+Keep the feature and the step expressions in `commonTest`, and supply the platform-specific part
+with `expect`/`actual`:
+
+`src/commonTest/resources/features/platform.feature`:
+
+```gherkin
+Feature: Platform
+  Scenario: Reports the platform
+    Then the platform name is not empty
+```
+
+`src/commonTest/kotlin/.../PlatformSteps.kt`:
+
+```kotlin
+class PlatformWorld
+
+expect fun platformName(): String
+
+val platformSteps = steps<PlatformWorld> {
+    Then("the platform name is not empty") {
+        check(platformName().isNotBlank()) { "Platform name was blank" }
+    }
+}
+
+// src/androidHostTest and src/androidDeviceTest
+actual fun platformName(): String = "Android"
+
+// src/iosTest
+actual fun platformName(): String = "iOS"
+
+// src/wasmJsTest
+actual fun platformName(): String = "wasmJs"
+
+// src/jvmTest
+actual fun platformName(): String = "JVM"
+```
+
+The same feature then runs on every target, with each target supplying its own platform name. You
+can also register completely different step definitions per source set when the behaviour differs.
+
+### Custom Cucumber expression parameter types
+
+Register a parameter type with `parameterType(name, regexp, transformer)` and use it as `{name}`
+in step expressions:
+
+```kotlin
+val userSteps = steps<AppWorld> {
+    parameterType("user", "[a-z]+@example\\.com") { email ->
+        Fixtures.user(email) ?: error("Unknown user: $email")
+    }
+
+    Given("I am signed in as {user}") { user: String ->
+        currentUser = user
+    }
+}
+```
+
+Parameter types are resolved **after** all glue is registered, so the order in which you register
+steps and parameter types does not matter. The built-in types are `{string}`, `{int}`, `{float}`
+and `{word}`. You can also use an inline regex (`{count:\d+}`), an optional group (`item(s)`) or
+an alternative group (`(a/b)`).
+
+### Tags and tag filtering
+
+Tag a feature or a scenario and filter at run time:
+
+```gherkin
+@login
+Feature: Signing in
+
+  @smoke @happy
+  Scenario: Sign in with valid credentials
+    ...
+
+  @slow
+  Scenario: Sign in with a slow backend
+    ...
+```
+
+```kotlin
+val result = ScenarioRunner(steps) { AppWorld() }.run(
+    feature,
+    tagFilter = TagFilter.parse("@smoke and not @slow"),
+)
+```
+
+Supported operators are `and`, `or`, `not` and parentheses. A bare tag matches when the scenario
+carries that tag.
+
+> **Note:** Kornichon does not inherit feature tags into scenarios. A filter such as
+> `TagFilter.parse("@login")` matches only scenarios that carry `@login` themselves; feature-level
+> tags are available on `Feature.tags`. This differs from Cucumber, where scenarios inherit feature
+> tags.
+
+### A custom world
+
+Step bodies receive the world as their receiver, so they can read and mutate it:
+
+```kotlin
+class AppWorld {
+    var greeting: String? = null
+    val login = LoginDriver()
+}
+
+val steps = steps<AppWorld> {
+    Given("I am on the login screen") { login.open() }
+
+    When("I sign in as {string} with password {string}") { email: String, password: String ->
+        greeting = login.signIn(email, password)
+    }
+
+    Then("I see the greeting {string}") { expected: String ->
+        check(greeting == expected) { "Expected '$expected' but was '$greeting'" }
+    }
+}
+
+val runner = ScenarioRunner(steps) { AppWorld() }
+```
+
+A fresh `AppWorld` is created for every scenario, so state never leaks between scenarios.
+
+### Console reporter
 
 `kornichon-core` ships a Cucumber-style console reporter. Pass `ConsoleReporter` to the runner to
 print the feature, its scenarios and every step in green/red:
 
 ```kotlin
-val result = ScenarioRunner(authSteps) { AppWorld() }.run(
+val result = ScenarioRunner(steps) { AppWorld() }.run(
     feature,
     reporter = ConsoleReporter(),
 )
@@ -119,22 +585,25 @@ Feature: Signing in
   @happy
   Scenario: Sign in with valid credentials
     ✔ Given the login screen is shown
-    ✔ When I enter the email "Alice"
+    ✔ When I enter the email "alice@example.com"
     ✔ And I enter the password "wonderland"
     ✔ And I submit the form
     ✔ Then I see the greeting "Welcome, Alice"
 
-4 scenarios (4 passed)
+1 scenario (1 passed)
 ```
 
 `ConsoleReporter` implements `StreamingReporter`, so the runners call it as each scenario and step
-finishes and the report appears progressively while the test runs.
+finishes and the report appears progressively while the test runs. Pass
+`ConsoleReporter(color = false)` when ANSI colours are not wanted (for example in plain CI logs).
 
 Gradle captures test standard output by default. Enable standard streams on the test tasks to see
 the report in the console:
 
 ```kotlin
-tasks.withType<Test>().configureEach {
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
+tasks.withType<AbstractTestTask>().configureEach {
     testLogging {
         events("passed", "failed", "skipped")
         showStandardStreams = true
@@ -147,9 +616,108 @@ Gradle skips test tasks that are up to date, so the report is only printed when 
 run. Use `--rerun` (for example `./gradlew :samples:login:testAndroidHostTest --rerun`) to force
 the test task to run again without recompiling everything.
 
-Pass `ConsoleReporter(color = false)` when ANSI colours are not wanted (for example in plain CI
-logs). `ScenarioResult.steps` exposes the per-step `StepResult`s if you want to build your own
-reporter.
+### Find undefined steps and generate snippets
+
+`DryRunReporter` finds steps that have no matching definition and generates a `steps {}` snippet
+for them. It never executes glue:
+
+```kotlin
+val feature = GherkinParser.parse(featureText) // featureText is the .feature file contents
+val dryRun = DryRunReporter(steps)
+val undefined = dryRun.undefinedSteps(feature)
+val snippet = dryRun.snippet(feature)
+```
+
+`ScenarioRunner.run` also has a `dryRun` flag that matches steps without executing them:
+
+```kotlin
+val result = ScenarioRunner(steps) { AppWorld() }.run(feature, dryRun = true)
+```
+
+### A custom reporter
+
+`Reporter` is a `fun interface` that receives the results once the run finishes:
+
+```kotlin
+val reporter = Reporter { feature, results ->
+    val passed = results.count { it.status == ScenarioStatus.PASSED }
+    println("${feature.name}: $passed/${results.size} passed")
+}
+```
+
+For progress while the run is still going, implement `StreamingReporter`:
+
+```kotlin
+class MyReporter : StreamingReporter {
+    override fun report(feature: Feature, results: List<ScenarioResult>) {
+        // Called once at the end; the streaming callbacks below already printed progress.
+    }
+
+    override fun onStepResult(step: StepResult) {
+        println("${step.status} ${step.text}")
+    }
+
+    override fun onScenarioResult(result: ScenarioResult) {
+        println("${result.name}: ${result.status}")
+    }
+}
+```
+
+`ScenarioResult.steps` exposes the per-step `StepResult`s, and `ScenarioResult.tags` exposes the
+scenario's tags.
+
+### Using the expression compiler directly
+
+`kornichon-expressions` can be used on its own, without the runner:
+
+```kotlin
+val compiled = ExpressionCompiler.compile("I have {int} items")
+val args = compiled.match("I have 3 items") // [3]
+```
+
+Custom parameter types and inline regexes work the same way:
+
+```kotlin
+val compiled = ExpressionCompiler.compile(
+    "I am signed in as {user}",
+    mapOf("user" to ParameterType("user", "[a-z]+@example\\.com") { it }),
+)
+
+val inline = ExpressionCompiler.compile("I have {count:\\d+} items")
+```
+
+Kornichon's expression syntax is Cucumber-style but not identical to Cucumber Expressions:
+alternatives are written `(a/b)` (Cucumber uses `a/b`), and inline regexes `{name:regexp}` are a
+Kornichon extension. Optional groups `(text)` and the built-in `{string}`, `{int}`, `{float}` and
+`{word}` parameter types work as expected. `\/` escapes a literal slash.
+
+### Using the Gherkin parser directly
+
+```kotlin
+val feature = GherkinParser.parse(featureText) // featureText is the .feature file contents
+println(feature.name)
+feature.scenarios.forEach { scenario ->
+    println("${scenario.name} (line ${scenario.line})")
+    scenario.steps.forEach { step -> println("  ${step.keyword} ${step.text}") }
+}
+feature.outlines.forEach { outline ->
+    println("${outline.name}: ${outline.exampleHeaders} -> ${outline.examples}")
+}
+```
+
+`GherkinParser.parse` throws `GherkinParseException` when the source has no `Feature:` line.
+
+### Sanitising scenario names
+
+`TestNameSanitiser` turns a scenario name into a stable, readable test name:
+
+```kotlin
+val testName = TestNameSanitiser.sanitise("Sign in with \"valid\" credentials!")
+// "Sign in with valid credentials"
+```
+
+The result keeps letters, digits and spaces, collapses whitespace, replaces everything else with a
+space and is never blank.
 
 ## Supported targets
 
@@ -170,85 +738,25 @@ Silicon (`iosArm64`, `iosSimulatorArm64`).
 | Kotlin | 2.3.20 | Matches the Kotlin plugin bundled in Android Studio 2026.1 |
 | Android Gradle Plugin | 9.4.1 | Requires Gradle 9.6.0+, JDK 17 |
 | Compose Multiplatform | 1.12.1 | Requires Kotlin 2.1.0+; uses Jetpack Compose 1.12.x |
-| vanniktech maven publish | 0.37.0 | Central Portal publishing |
-| binary-compatibility-validator | 0.18.2 | JVM + klib ABI dumps |
 | JDK toolchain | 17 | |
 | Android minSdk | 24 | |
 | Android compileSdk | 37.1 | Pinned by the convention plugin |
 
-## Publishing
+## FAQ
 
-Kornichon publishes to the **Central Portal** with automatic release disabled, so the first
-versions are released manually in the portal.
+### Can I use Cucumber with Kotlin Multiplatform?
 
-### One-time setup
+Cucumber-JVM targets the JVM, so it cannot run on Kotlin/Native or Kotlin/Wasm. Kornichon is an
+independent Kotlin implementation of the Gherkin features listed above, not a port of Cucumber.
 
-1. **Verify the `org.audux` namespace** in the Central Portal by adding a DNS `TXT` record on
-   `audux.org` with the verification value the portal gives you. Wait for DNS propagation, then
-   click *Verify*.
-2. **Create a user token** in the Central Portal (*Account → Generate User Token*). This is the
-   username/password pair used for publishing — not your login.
-3. **Create a GPG key** and distribute the public key:
+### Can I write Compose UI tests in Gherkin?
 
-   ```sh
-   gpg --gen-key
-   gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
-   gpg --export-secret-keys --armor <KEY_ID>   # the in-memory signing key
-   ```
+Yes. `kornichon-compose` runs scenarios inside `runComposeUiTest` on Android, iOS and wasmJs.
 
-### Credentials
+## Contributing
 
-Credentials come only from Gradle properties or environment variables. Never commit them.
-
-```properties
-# ~/.gradle/gradle.properties
-mavenCentralUsername=<user token username>
-mavenCentralPassword=<user token password>
-signingInMemoryKey=<ascii-armored private key>
-signingInMemoryKeyId=<key id>
-signingInMemoryKeyPassword=<key password, if any>
-```
-
-Or, in CI, the `ORG_GRADLE_PROJECT_`-prefixed environment variables
-(`ORG_GRADLE_PROJECT_mavenCentralUsername`, …).
-
-### Publishing
-
-```sh
-./gradlew publishToMavenLocal          # local only, no GPG keys required
-./gradlew publishToMavenCentral        # uploads a deployment; release it in the portal
-```
-
-Publishing **must** run on macOS, otherwise the iOS variants are missing from the `.module`
-file.
-
-### Javadoc
-
-Kornichon currently publishes an **empty** javadoc jar (`JavadocJar.Empty()`). Adding Dokka
-would produce real API docs, but it adds a large dependency and slows the build; it is a
-deliberate TODO. Sources jars are published for every variant.
-
-## Repository layout
-
-| Path | Purpose |
-|---|---|
-| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin`, `kornichon.ktfmt`, `kornichon.sonar` |
-| `kornichon-expressions/` | Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
-| `kornichon-core/` | `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run |
-| `kornichon-compose/` | Runs scenarios inside `runComposeUiTest` |
-| `samples/login/` | Example consumer with user-defined steps. Not published. |
-| `*/api/` | Committed ABI dumps. Don't hand-edit. |
-| `kotlin-js-store/` | Yarn lock file(s) for Wasm tests. Commit; don't delete. |
-| `.editorconfig` | IDE formatting aligned with ktfmt's KotlinLang style |
-| `sonar-project.properties` | SonarQube/SonarCloud analysis configuration |
-
-## Formatting and analysis
-
-```sh
-./gradlew ktfmtFormat   # format all Kotlin sources
-./gradlew ktfmtCheck    # verify formatting (also runs as part of `check`)
-./gradlew sonar         # run SonarQube analysis (needs SONAR_TOKEN)
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, repository layout and formatting
+commands, and [RELEASING.md](RELEASING.md) for publishing.
 
 ## License
 

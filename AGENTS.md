@@ -58,6 +58,7 @@ Targets: Android, iOS (`iosArm64`, `iosSimulatorArm64`), wasmJs (browser), plus 
 | `gradle/verification-metadata.xml` | Gradle dependency verification checksums. Commit; regenerate when dependencies change. |
 | `.editorconfig` | IDE formatting aligned with ktfmt's KotlinLang style |
 | `sonar-project.properties` | SonarQube/SonarCloud analysis configuration, loaded by `kornichon.sonar` |
+| `RELEASING.md` | Central Portal publishing setup, credentials and release steps |
 | `.github/workflows/` | `ci.yml` (PRs), `publish.yml` (tags, macOS only), `sonar.yml` (SonarQube analysis) |
 
 ## Environment setup

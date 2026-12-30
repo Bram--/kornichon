@@ -21,6 +21,22 @@ Thanks for your interest in Kornichon. This guide covers the essentials; see
 
 Prefer module-scoped tasks while iterating, e.g. `./gradlew :kornichon-core:jvmTest`.
 
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `build-logic/convention/` | Convention plugins: `kornichon.kmp-library`, `kornichon.compose-library`, `kornichon.publishing`, `kornichon.intellij-plugin`, `kornichon.ktfmt`, `kornichon.sonar` |
+| `kornichon-expressions/` | Cucumber expressions, parameter types, Gherkin parser/model, snippets, test-name sanitiser |
+| `kornichon-core/` | `steps {}` DSL, `StepRegistry`, runner, tag filtering, dry-run, console reporter |
+| `kornichon-compose/` | Runs scenarios inside `runComposeUiTest` |
+| `kornichon-intellij/` | JVM-only IntelliJ Platform plugin (syntax highlighting, step navigation, gutter icon, completion, unresolved-step warning). **Not published.** |
+| `samples/login/` | Example consumer with user-defined steps. Not published. |
+| `*/api/` | Committed ABI dumps. Don't hand-edit. |
+| `kotlin-js-store/` | Yarn lock file(s) for Wasm tests. Commit; don't delete. |
+| `.editorconfig` | IDE formatting aligned with ktfmt's KotlinLang style |
+| `sonar-project.properties` | SonarQube/SonarCloud analysis configuration |
+| `.github/workflows/` | `ci.yml` (PRs), `publish.yml` (tags, macOS only), `sonar.yml` (SonarQube analysis) |
+
 ## Golden rules
 
 1. **No domain-specific code in published modules.** No step phrases ("login", "user",
@@ -46,12 +62,32 @@ Prefer module-scoped tasks while iterating, e.g. `./gradlew :kornichon-core:jvmT
 - A target that executes zero tests counts as a failure, not a pass.
 - Tests in published modules use neutral phrases only; login flows belong in `samples/`.
 
+## Formatting and analysis
+
+```sh
+./gradlew ktfmtFormat   # format all Kotlin sources
+./gradlew ktfmtCheck    # verify formatting (also runs as part of `check`)
+./gradlew sonar         # run SonarQube analysis (needs SONAR_TOKEN)
+```
+
+## Build tooling
+
+| Component | Version | Notes |
+|---|---|---|
+| vanniktech maven publish | 0.37.0 | Central Portal publishing |
+| binary-compatibility-validator | 0.18.2 | JVM + klib ABI dumps |
+
 ## Commits and pull requests
 
 - Conventional Commits: `feat(core): …`, `fix(expressions): …`, `build: …`, `docs: …`.
 - One logical change per commit. Don't mix refactors with behaviour changes.
 - Keep PR descriptions explicit about public API changes, new dependencies (justify each one)
   and the platforms that were verified.
+
+## Releasing
+
+See [RELEASING.md](RELEASING.md) for the Central Portal setup, credentials and publishing steps.
+Formatting and analysis commands are listed above.
 
 ## Before you say "done"
 
