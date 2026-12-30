@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# Suppress Node.js deprecation warnings from Yarn during Kotlin/Wasm builds.
+export NODE_OPTIONS="${NODE_OPTIONS:-} --no-deprecation"
+
 #
 # Copyright © 2015 the original authors.
 #

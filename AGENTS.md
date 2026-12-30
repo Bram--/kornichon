@@ -196,11 +196,18 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   directory. Don't remove that wiring.
 - **Compose UI tests need an `actual` per test target.** `ComposeTestBase` (and the sample's
   `SampleComposeTestBase`) have `actual`s in `androidHostTest` (Robolectric), `androidDeviceTest`,
-  `iosTest` and `wasmJsTest`. Add a new `actual` when you add a target.
+  `iosTest` and `wasmJsTest`. Add a new `actual` when you add a target. The Android host `actual`
+  uses `KornichonRobolectricTestRunner`, which filters Robolectric's SDK 36/37 Java 21 warnings;
+  the sample has its own copy because it does not depend on `kornichon-compose`'s test sources.
 - **Console reporter output needs `showStandardStreams`.** Gradle captures test stdout by default.
   The `kornichon.kmp-library` convention plugin enables `testLogging.showStandardStreams` so
   `ConsoleReporter` output appears in this repo; consumers must enable it in their own build (see
   the README). `ConsoleReporter(color = false)` disables ANSI codes for plain CI logs.
+- **`gradlew` sets `NODE_OPTIONS=--no-deprecation`.** Yarn 1.22 (bundled with the Kotlin Gradle
+  plugin) uses Node's deprecated `url.parse()`, which prints a deprecation warning on Node 24. The
+  wrapper sets `NODE_OPTIONS=--no-deprecation` so the warning does not pollute the build output. If
+  you already have a Gradle daemon running, run `./gradlew --stop` once after pulling this change
+  so the daemon picks up the new environment.
 - **The Kotlin version must match the IDE's bundled Kotlin plugin.** Android Studio 2026.1 bundles
   a Kotlin 2.3.x plugin. If the build uses a newer Kotlin, the IDE reads the newer stdlib and
   reports "Some Kotlin runtime libraries has an unsupported binary format". Pinning

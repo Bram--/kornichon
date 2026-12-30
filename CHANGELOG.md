@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Build: suppressed the Robolectric SDK 36/37 Java 21 warnings, the Kotlin `expect`/`actual`
+  Beta warnings, and the Node/Yarn `url.parse()` deprecation warning from the build output.
 - Build: SonarQube coverage now imports JaCoCo XML reports for `kornichon-expressions`,
   `kornichon-core` and `kornichon-compose`. The `kornichon.kmp-library` convention plugin
   generates the reports and wires them into the `sonar` task, and the Compose UI tests now run on

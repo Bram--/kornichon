@@ -26,6 +26,9 @@
 @rem Set local scope for the variables, and ensure extensions are enabled
 setlocal EnableExtensions
 
+@rem Suppress Node.js deprecation warnings from Yarn during Kotlin/Wasm builds.
+set "NODE_OPTIONS=--no-deprecation %NODE_OPTIONS%"
+
 @rem Catch executions from older scripts and ensure they exit cleanly.
 @rem This can be removed once we can be reasonably confident that few people
 @rem will be migrating directly to this new wrapper.

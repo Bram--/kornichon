@@ -112,6 +112,8 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                 compilerOptions {
                     languageVersion.set(KotlinVersion.KOTLIN_2_3)
                     apiVersion.set(KotlinVersion.KOTLIN_2_3)
+                    // The test bases use expect/actual classes; the feature is still in Beta.
+                    freeCompilerArgs.add("-Xexpect-actual-classes")
                 }
             }
 
