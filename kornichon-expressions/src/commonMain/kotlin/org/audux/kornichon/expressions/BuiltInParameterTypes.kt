@@ -7,11 +7,17 @@ package org.audux.kornichon.expressions
  * `samples/login`), never in this library.
  */
 public object BuiltInParameterTypes {
-    /** Matches a double-quoted or single-quoted string and yields the unquoted content. */
+    /**
+     * Matches a double-quoted or single-quoted string and yields the unquoted content.
+     *
+     * The regexp deliberately uses only non-capturing groups: the expression compiler wraps each
+     * parameter type in a capturing group and reads the captured value by group index, so a
+     * capturing group inside a parameter type would shift the indices of later parameters.
+     */
     public val string: ParameterType<String> =
         ParameterType(
             name = "string",
-            regexp = """"([^"\\]*(\\.[^"\\]*)*)"|'([^'\\]*(\\.[^'\\]*)*)'""",
+            regexp = """"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'""",
         ) { raw ->
             unquote(raw)
         }
@@ -52,8 +58,28 @@ public object BuiltInParameterTypes {
         val first = raw.first()
         val last = raw.last()
         if ((first == '"' && last == '"') || (first == '\'' && last == '\'')) {
-            return raw.substring(1, raw.length - 1)
+            return unescape(raw.substring(1, raw.length - 1))
         }
         return raw
+    }
+
+    private fun unescape(value: String): String {
+        if ('\\' !in value) return value
+        val result = StringBuilder(value.length)
+        var index = 0
+        while (index < value.length) {
+            val char = value[index]
+            if (char == '\\' && index + 1 < value.length) {
+                val next = value[index + 1]
+                if (next == '"' || next == '\'' || next == '\\') {
+                    result.append(next)
+                    index += 2
+                    continue
+                }
+            }
+            result.append(char)
+            index += 1
+        }
+        return result.toString()
     }
 }

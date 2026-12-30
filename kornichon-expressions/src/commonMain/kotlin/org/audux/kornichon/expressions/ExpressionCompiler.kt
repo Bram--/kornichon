@@ -17,6 +17,21 @@ internal constructor(
     private val pattern: Regex = Regex(regexp)
 
     /**
+     * The capture-group index of each parameter type in [regexp].
+     *
+     * Each parameter type is wrapped in a capturing group by [ExpressionCompiler.compile], but a
+     * parameter type's own regexp may contain capturing groups too. The index of the next parameter
+     * therefore advances by one plus the number of capturing groups in the current parameter type.
+     */
+    private val groupIndices: List<Int> = buildList {
+        var next = 1
+        for (type in parameterTypes) {
+            add(next)
+            next += 1 + countCapturingGroups(type.regexp)
+        }
+    }
+
+    /**
      * Attempts to match [text] against this expression.
      *
      * @return the captured arguments in parameter order, or `null` if [text] does not match.
@@ -24,12 +39,42 @@ internal constructor(
     public fun match(text: String): List<Any?>? {
         val result = pattern.matchEntire(text) ?: return null
         return parameterTypes.mapIndexed { index, type ->
-            val raw = result.groupValues[index + 1]
+            val raw = result.groupValues[groupIndices[index]]
             type.transformer(raw)
         }
     }
 
     override fun toString(): String = "CompiledExpression(source=$source, regexp=$regexp)"
+}
+
+/**
+ * Counts the capturing groups in [regexp].
+ *
+ * Non-capturing groups (`(?:...)`), lookarounds (`(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)`) and
+ * inline flags (`(?i)`) are not counted. Named groups (`(?<name>...)`) are capturing.
+ */
+private fun countCapturingGroups(regexp: String): Int {
+    var count = 0
+    var index = 0
+    var inCharClass = false
+    while (index < regexp.length) {
+        val char = regexp[index]
+        when {
+            char == '\\' -> index += 1
+            char == '[' -> inCharClass = true
+            char == ']' -> inCharClass = false
+            !inCharClass && char == '(' -> {
+                if (regexp.getOrNull(index + 1) != '?') {
+                    count += 1
+                } else if (regexp.getOrNull(index + 2) == '<') {
+                    val afterName = regexp.getOrNull(index + 3)
+                    if (afterName != '=' && afterName != '!') count += 1
+                }
+            }
+        }
+        index += 1
+    }
+    return count
 }
 
 /**

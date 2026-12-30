@@ -236,6 +236,11 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   `gradle/libs.versions.toml` at the IDE's Kotlin version (currently 2.3.20), and raise it only
   when the IDE's bundled Kotlin catches up. The `languageVersion`/`apiVersion` pin to 2.3 in the
   convention plugins keeps the project's own code within the same language/API level.
+- **Kornichon is not a full Cucumber-JVM replacement.** Localized Gherkin, hooks, line-number/rule
+  selection, retry, parallel execution, JSON/HTML/JUnit XML formatters and step-level tags are not
+  implemented. `{float}` does not accept scientific notation. `StepRegistry.find` is
+  first-match-wins; use `StepRegistry.findAll` to detect overlapping definitions. See the README
+  "Limitations" section.
 
 ## Commits and pull requests
 

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `kornichon-expressions`: `{string}` and custom parameter types whose regexp contains capturing
+  groups no longer shift the capture-group indices of later parameters. `{string}` now uses
+  non-capturing groups and unescapes `\"`, `\'` and `\\`.
+- `kornichon-expressions`: `SnippetGenerator` now escapes generated Kotlin string literals and
+  Cucumber expression metacharacters, and recognizes quoted strings containing spaces.
+- `kornichon-core`: `FeatureResult.passed` is now `true` when the only non-passing scenarios were
+  skipped by a tag filter.
+- `kornichon-core`: added `StepRegistry.findAll` to detect overlapping step definitions;
+  `StepRegistry.find` remains first-match-wins and is now documented as such.
+- `kornichon-intellij`: the step scanner now indexes `*WithContext` declarations, and the index
+  resolves custom `parameterType(...)` declarations so steps using them are not flagged as
+  unresolved.
+
 ### Changed
 
 - **Breaking:** the Gherkin model and parser now cover the full English Gherkin syntax.

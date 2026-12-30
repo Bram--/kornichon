@@ -91,9 +91,16 @@ public data class FeatureResult(
     /** The per-scenario results. */
     val scenarios: List<ScenarioResult>,
 ) {
-    /** `true` when every scenario passed. */
+    /**
+     * `true` when no scenario failed or was undefined.
+     *
+     * Scenarios skipped by a [TagFilter] do not make the run fail, so a filtered run that executes
+     * only passing scenarios reports `passed = true`.
+     */
     public val passed: Boolean
-        get() = scenarios.all { it.status == ScenarioStatus.PASSED }
+        get() = scenarios.none {
+            it.status == ScenarioStatus.FAILED || it.status == ScenarioStatus.UNDEFINED
+        }
 }
 
 /**

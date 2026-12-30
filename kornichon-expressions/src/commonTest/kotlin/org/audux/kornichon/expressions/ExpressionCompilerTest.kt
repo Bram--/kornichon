@@ -42,6 +42,35 @@ class ExpressionCompilerTest {
     }
 
     @Test
+    fun compilesStringFollowedByAnotherParameter() {
+        val compiled = ExpressionCompiler.compile("I have {string} and {int} items")
+        assertEquals(listOf("a cucumber", 3), compiled.match("I have \"a cucumber\" and 3 items"))
+    }
+
+    @Test
+    fun compilesMultipleStringParameters() {
+        val compiled = ExpressionCompiler.compile("I sign in as {string} with password {string}")
+        assertEquals(
+            listOf("alice@example.com", "wonderland"),
+            compiled.match("I sign in as \"alice@example.com\" with password \"wonderland\""),
+        )
+    }
+
+    @Test
+    fun unescapesQuotesInStringParameter() {
+        val compiled = ExpressionCompiler.compile("I say {string}")
+        assertEquals(listOf("a \"quoted\" word"), compiled.match("I say \"a \\\"quoted\\\" word\""))
+    }
+
+    @Test
+    fun compilesParameterTypeWithCapturingGroupFollowedByAnotherParameter() {
+        val color = ParameterType("color", "(red|green|blue)") { it }
+        val compiled =
+            ExpressionCompiler.compile("I pick {color} and {int}", mapOf("color" to color))
+        assertEquals(listOf("green", 2), compiled.match("I pick green and 2"))
+    }
+
+    @Test
     fun supportsInlineRegexpParameter() {
         val compiled = ExpressionCompiler.compile("I pick {color:red|green|blue}")
         assertEquals(listOf("green"), compiled.match("I pick green"))

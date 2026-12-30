@@ -6,6 +6,7 @@ import com.intellij.psi.PsiElementResolveResult
 import com.intellij.psi.PsiPolyVariantReferenceBase
 import com.intellij.psi.ResolveResult
 import com.intellij.psi.search.GlobalSearchScope
+import org.audux.kornichon.expressions.ParameterType
 import org.audux.kornichon.intellij.index.StepDeclaration
 import org.audux.kornichon.intellij.index.stepDeclarationIndex
 
@@ -24,7 +25,8 @@ public class StepReference(
         val project = element.project
         val scope = GlobalSearchScope.projectScope(project)
         val declarations = stepDeclarationIndex.findDeclarations(project, scope)
-        val matching = declarations.filter { matches(it, stepText) }
+        val parameterTypes = stepDeclarationIndex.parameterTypes(project)
+        val matching = declarations.filter { matches(it, stepText, parameterTypes) }
         return matching
             .mapNotNull { declaration ->
                 declaration.element?.let { PsiElementResolveResult(it) }
@@ -42,6 +44,9 @@ public class StepReference(
         return stepDeclarationIndex.allExpressions(project, scope).toTypedArray()
     }
 
-    private fun matches(declaration: StepDeclaration, text: String): Boolean =
-        stepDeclarationIndex.matches(declaration.expression, text)
+    private fun matches(
+        declaration: StepDeclaration,
+        text: String,
+        parameterTypes: Map<String, ParameterType<*>>,
+    ): Boolean = stepDeclarationIndex.matches(declaration.expression, text, parameterTypes)
 }

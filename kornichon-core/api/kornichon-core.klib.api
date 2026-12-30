@@ -73,6 +73,7 @@ final class <#A: kotlin/Any> org.audux.kornichon/StepRegistry { // org.audux.kor
     final fun add(kotlin/String, kotlin/Function3<#A, kotlin.collections/List<kotlin/Any?>, org.audux.kornichon.expressions.gherkin/StepArgument?, kotlin/Unit>) // org.audux.kornichon/StepRegistry.add|add(kotlin.String;kotlin.Function3<1:0,kotlin.collections.List<kotlin.Any?>,org.audux.kornichon.expressions.gherkin.StepArgument?,kotlin.Unit>){}[0]
     final fun definitions(): kotlin.collections/List<org.audux.kornichon/StepDefinition<#A>> // org.audux.kornichon/StepRegistry.definitions|definitions(){}[0]
     final fun find(kotlin/String): kotlin/Pair<org.audux.kornichon/StepDefinition<#A>, kotlin.collections/List<kotlin/Any?>>? // org.audux.kornichon/StepRegistry.find|find(kotlin.String){}[0]
+    final fun findAll(kotlin/String): kotlin.collections/List<kotlin/Pair<org.audux.kornichon/StepDefinition<#A>, kotlin.collections/List<kotlin/Any?>>> // org.audux.kornichon/StepRegistry.findAll|findAll(kotlin.String){}[0]
     final fun freeze() // org.audux.kornichon/StepRegistry.freeze|freeze(){}[0]
     final fun parameterType(kotlin/String, kotlin/String, kotlin/Function1<kotlin/String, kotlin/Any?>) // org.audux.kornichon/StepRegistry.parameterType|parameterType(kotlin.String;kotlin.String;kotlin.Function1<kotlin.String,kotlin.Any?>){}[0]
     final fun parameterTypes(): kotlin.collections/Map<kotlin/String, org.audux.kornichon.expressions/ParameterType<*>> // org.audux.kornichon/StepRegistry.parameterTypes|parameterTypes(){}[0]

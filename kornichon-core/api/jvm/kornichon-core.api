@@ -108,6 +108,7 @@ public final class org/audux/kornichon/StepRegistry {
 	public final fun add (Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
 	public final fun definitions ()Ljava/util/List;
 	public final fun find (Ljava/lang/String;)Lkotlin/Pair;
+	public final fun findAll (Ljava/lang/String;)Ljava/util/List;
 	public final fun freeze ()V
 	public final fun parameterType (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun parameterTypes ()Ljava/util/Map;

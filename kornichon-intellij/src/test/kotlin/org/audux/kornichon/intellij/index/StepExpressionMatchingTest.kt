@@ -1,6 +1,7 @@
 package org.audux.kornichon.intellij.index
 
 import org.audux.kornichon.expressions.ExpressionCompiler
+import org.audux.kornichon.expressions.ParameterType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -88,5 +89,61 @@ class StepExpressionMatchingTest {
     fun `index matches helper returns false for a malformed expression`() {
         val index = StepDeclarationIndex()
         assertFalse(index.matches("I have {unknown} items", "I have 3 items"))
+    }
+
+    @Test
+    fun `extracts WithContext step declarations`() {
+        val source =
+            """
+            val steps = steps<World> {
+                GivenWithContext("I have a doc string") { }
+                WhenWithContext("I have a table") { }
+                ThenWithContext("I see a result") { }
+                AndWithContext("I see the login form") { }
+                ButWithContext("I do not see an error") { }
+            }
+            """
+                .trimIndent()
+        assertEquals(
+            listOf(
+                "I have a doc string",
+                "I have a table",
+                "I see a result",
+                "I see the login form",
+                "I do not see an error",
+            ),
+            StepExpressionScanner.extract(source),
+        )
+    }
+
+    @Test
+    fun `extracts parameter type declarations`() {
+        val source =
+            """
+            val steps = steps<World> {
+                parameterType("user", "[a-z]+@example\\.com") { it }
+                parameterType("hex", "[0-9a-f]+") { it.toInt(16) }
+            }
+            """
+                .trimIndent()
+        assertEquals(
+            listOf(
+                ParameterTypeScanner.Match("user", "[a-z]+@example\\.com"),
+                ParameterTypeScanner.Match("hex", "[0-9a-f]+"),
+            ),
+            ParameterTypeScanner.findAll(source),
+        )
+    }
+
+    @Test
+    fun `index matches helper resolves custom parameter types`() {
+        val index = StepDeclarationIndex()
+        val parameterTypes = mapOf("user" to ParameterType("user", "[a-z]+@example\\.com") { it })
+        assertTrue(
+            index.matches("I sign in as {user}", "I sign in as alice@example.com", parameterTypes),
+        )
+        assertFalse(
+            index.matches("I sign in as {user}", "I sign in as not-an-email", parameterTypes),
+        )
     }
 }

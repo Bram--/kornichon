@@ -66,7 +66,7 @@ public class KornichonStep(node: ASTNode) : ASTWrapperPsiElement(node) {
     }
 
     private companion object {
-        private val STEP_KEYWORDS = listOf("Given", "When", "Then", "And", "But")
+        private val STEP_KEYWORDS = listOf("Given", "When", "Then", "And", "But", "*")
     }
 }
 

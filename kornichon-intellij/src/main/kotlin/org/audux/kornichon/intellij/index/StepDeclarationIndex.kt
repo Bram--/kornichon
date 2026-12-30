@@ -1,9 +1,16 @@
 package org.audux.kornichon.intellij.index
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Key
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
+import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.util.CachedValue
+import com.intellij.psi.util.CachedValueProvider
+import com.intellij.psi.util.CachedValuesManager
+import com.intellij.psi.util.PsiModificationTracker
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.FileBasedIndex
 import com.intellij.util.indexing.FileContent
@@ -13,6 +20,7 @@ import com.intellij.util.io.EnumeratorStringDescriptor
 import com.intellij.util.io.KeyDescriptor
 import org.audux.kornichon.expressions.CompiledExpression
 import org.audux.kornichon.expressions.ExpressionCompiler
+import org.audux.kornichon.expressions.ParameterType
 
 /**
  * A file-based index of step declarations in Kotlin `steps { }` blocks.
@@ -119,17 +127,71 @@ public class StepDeclarationIndex : ScalarIndexExtension<String>() {
     }
 
     /**
+     * Returns the custom parameter types declared in the project.
+     *
+     * Step expressions may reference user-defined parameter types (e.g. `{user}`). The runtime
+     * resolves them from the `steps { }` block; the IDE scans `parameterType("name", "regexp")`
+     * calls so it can compile and match those expressions too. The result is cached and invalidated
+     * when the PSI changes.
+     */
+    public fun parameterTypes(project: Project): Map<String, ParameterType<*>> =
+        CachedValuesManager.getManager(project)
+            .getCachedValue(
+                project,
+                PARAMETER_TYPES_KEY,
+                {
+                    CachedValueProvider.Result.create(
+                        computeParameterTypes(project),
+                        PsiModificationTracker.MODIFICATION_COUNT,
+                    )
+                },
+                false,
+            )
+
+    private fun computeParameterTypes(project: Project): Map<String, ParameterType<*>> {
+        val manager = PsiManager.getInstance(project)
+        val scope = GlobalSearchScope.projectScope(project)
+        val files = LinkedHashSet<VirtualFile>()
+        for (extension in SOURCE_EXTENSIONS) {
+            files += FilenameIndex.getAllFilesByExt(project, extension, scope)
+        }
+        val types = LinkedHashMap<String, ParameterType<*>>()
+        for (virtualFile in files) {
+            val psiFile = manager.findFile(virtualFile) ?: continue
+            for (match in ParameterTypeScanner.findAll(psiFile.text)) {
+                types[match.name] = ParameterType(match.name, match.regexp) { it }
+            }
+        }
+        return types
+    }
+
+    /**
      * Returns whether [text] matches the step [expression], using the same expression engine as the
      * runtime.
      *
      * Compiled expressions are cached because resolution runs on every highlighting pass and the
      * same expressions are matched repeatedly. A malformed expression (which the runtime would
      * reject) simply does not match.
+     *
+     * @param parameterTypes custom parameter types used to resolve `{name}` references; defaults to
+     *   the built-in types only.
      */
-    public fun matches(expression: String, text: String): Boolean {
+    public fun matches(
+        expression: String,
+        text: String,
+        parameterTypes: Map<String, ParameterType<*>> = emptyMap(),
+    ): Boolean {
+        val key =
+            if (parameterTypes.isEmpty()) {
+                expression
+            } else {
+                expression +
+                    "\u0000" +
+                    parameterTypes.entries.joinToString(",") { "${it.key}=${it.value.regexp}" }
+            }
         val compiled =
-            compiledExpressions.getOrPut(expression) {
-                runCatching { ExpressionCompiler.compile(expression) }.getOrNull()
+            compiledExpressions.getOrPut(key) {
+                runCatching { ExpressionCompiler.compile(expression, parameterTypes) }.getOrNull()
             } ?: return false
         return compiled.match(text) != null
     }
@@ -137,10 +199,14 @@ public class StepDeclarationIndex : ScalarIndexExtension<String>() {
     private companion object {
         private val NAME: ID<String, Void> = ID.create("kornichon.step.declarations")
         private const val VERSION = 1
+        private val PARAMETER_TYPES_KEY: Key<CachedValue<Map<String, ParameterType<*>>>> =
+            Key.create("kornichon.parameter.types")
+        private val SOURCE_EXTENSIONS = listOf("kt", "kts", "java")
 
         /**
-         * Cache of compiled expressions, keyed by the expression text. `null` marks an expression
-         * that failed to compile. Bounded to avoid unbounded growth in a long-lived IDE session.
+         * Cache of compiled expressions, keyed by the expression text (and the custom parameter
+         * types when present). `null` marks an expression that failed to compile. Bounded to avoid
+         * unbounded growth in a long-lived IDE session.
          */
         private val compiledExpressions =
             object : LinkedHashMap<String, CompiledExpression?>(64, 0.75f, true) {
@@ -163,10 +229,11 @@ public class StepDeclarationIndex : ScalarIndexExtension<String>() {
  */
 internal object StepExpressionScanner {
     /**
-     * Matches the string literal passed to a `Given`/`When`/`Then`/`And`/`But` call. The first
-     * capture group is the expression text.
+     * Matches the string literal passed to a `Given`/`When`/`Then`/`And`/`But` call, including the
+     * `*WithContext` variants. The first capture group is the expression text.
      */
-    private val STEP_CALL = Regex("""\b(?:Given|When|Then|And|But)\s*\(\s*"([^"]*)"""")
+    private val STEP_CALL =
+        Regex("""\b(?:Given|When|Then|And|But)(?:WithContext)?\s*\(\s*"([^"]*)"""")
 
     /** A step expression found in source, with the offset of the expression text. */
     data class Match(val expression: String, val offset: Int)
@@ -185,6 +252,86 @@ internal object StepExpressionScanner {
 
     /** Normalises an expression for case-insensitive index lookups. */
     fun normalise(expression: String): String = expression.trim().lowercase()
+}
+
+/**
+ * A lightweight textual scan for `parameterType("name", "regexp")` declarations in Kotlin/Java
+ * source.
+ *
+ * The IDE needs the custom parameter types to compile step expressions that reference them. This
+ * scanner is deliberately free of any IntelliJ or Kotlin PSI so it can be unit-tested without a
+ * running IDE.
+ */
+internal object ParameterTypeScanner {
+    private val PARAMETER_TYPE_CALL =
+        Regex(
+            "\\bparameterType\\s*\\(\\s*\"([^\"]+)\"\\s*,\\s*(\"\"\"[\\s\\S]*?\"\"\"|\"(?:[^\"\\\\]|\\\\.)*\")",
+        )
+
+    /** A parameter type declaration found in source. */
+    data class Match(val name: String, val regexp: String)
+
+    /** Returns the parameter type declarations in [text]. */
+    fun findAll(text: String): List<Match> =
+        PARAMETER_TYPE_CALL.findAll(text)
+            .mapNotNull { match ->
+                val name = match.groupValues[1]
+                val regexp = unescapeKotlinString(match.groupValues[2])
+                if (regexp.isBlank()) null else Match(name, regexp)
+            }
+            .toList()
+
+    private fun unescapeKotlinString(literal: String): String {
+        if (literal.startsWith("\"\"\"") && literal.endsWith("\"\"\"")) {
+            return literal.substring(3, literal.length - 3)
+        }
+        val inner = literal.substring(1, literal.length - 1)
+        val result = StringBuilder(inner.length)
+        var index = 0
+        while (index < inner.length) {
+            val char = inner[index]
+            if (char == '\\' && index + 1 < inner.length) {
+                when (val next = inner[index + 1]) {
+                    'n' -> {
+                        result.append('\n')
+                        index += 2
+                    }
+                    'r' -> {
+                        result.append('\r')
+                        index += 2
+                    }
+                    't' -> {
+                        result.append('\t')
+                        index += 2
+                    }
+                    '\\' -> {
+                        result.append('\\')
+                        index += 2
+                    }
+                    '"' -> {
+                        result.append('"')
+                        index += 2
+                    }
+                    '\'' -> {
+                        result.append('\'')
+                        index += 2
+                    }
+                    '$' -> {
+                        result.append('$')
+                        index += 2
+                    }
+                    else -> {
+                        result.append(char)
+                        index += 1
+                    }
+                }
+            } else {
+                result.append(char)
+                index += 1
+            }
+        }
+        return result.toString()
+    }
 }
 
 /** Convenience accessor for the singleton index instance. */

@@ -839,6 +839,26 @@ val testName = TestNameSanitiser.sanitise("Sign in with \"valid\" credentials!")
 The result keeps letters, digits and spaces, collapses whitespace, replaces everything else with a
 space and is never blank.
 
+## Limitations
+
+Kornichon is a small, dependency-free engine, not a full Cucumber-JVM replacement. The following
+Cucumber features are intentionally not implemented:
+
+- **Localized Gherkin:** only English keywords are recognized; `# language:` is ignored.
+- **Hooks:** there are no `@Before`/`@After`/`@BeforeAll`/`@AfterAll` or step hooks. Use the world
+  factory for per-scenario setup and the step body for per-step setup.
+- **Line-number and rule selection:** `ScenarioRunner` filters by tags only; it cannot run a single
+  scenario or rule by line number.
+- **Retry and parallel execution:** scenarios run sequentially and are not retried.
+- **Formatters:** only `ConsoleReporter` and the `Reporter`/`StreamingReporter` APIs are provided;
+  there are no JSON, HTML or JUnit XML formatters.
+- **Number formats:** `{float}` matches `-?\d*\.?\d+` and does not accept scientific notation such
+  as `1e-25`. Register a custom parameter type if you need it.
+- **Ambiguous steps:** `StepRegistry.find` is first-match-wins. Use `StepRegistry.findAll` to detect
+  overlapping definitions.
+- **Step-level tags:** tags are supported on features, rules, scenarios, outlines and examples, not
+  on individual steps.
+
 ## Supported targets
 
 | Module | Android | iOS (`iosArm64`, `iosSimulatorArm64`) | wasmJs (browser) | JVM |

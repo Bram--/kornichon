@@ -74,6 +74,10 @@ public class StepRegistry<W : Any> {
     /**
      * Finds the first step definition whose expression matches [text].
      *
+     * Matching is first-match-wins: definitions are checked in registration order and the first
+     * match is returned. If two definitions can match the same text, the earlier one wins silently.
+     * Use [findAll] to detect overlapping definitions.
+     *
      * @return the definition and its captured arguments, or `null` if nothing matches.
      */
     public fun find(text: String): Pair<StepDefinition<W>, List<Any?>>? {
@@ -88,5 +92,29 @@ public class StepRegistry<W : Any> {
             if (args != null) return definition to args
         }
         return null
+    }
+
+    /**
+     * Finds every step definition whose expression matches [text], in registration order.
+     *
+     * A result with more than one entry means the step is ambiguous. The runtime's [find] uses the
+     * first entry; callers that want to reject ambiguous steps can check the size of this list.
+     *
+     * @return the matching definitions and their captured arguments, or an empty list if nothing
+     *   matches.
+     */
+    public fun findAll(text: String): List<Pair<StepDefinition<W>, List<Any?>>> {
+        check(frozen) { "Call freeze() before matching steps" }
+        val matches = mutableListOf<Pair<StepDefinition<W>, List<Any?>>>()
+        definitions.forEach { definition ->
+            val compiled =
+                definition.compiled
+                    ?: error(
+                        "Step '${definition.expression}' was not compiled; call freeze() first",
+                    )
+            val args = compiled.match(text)
+            if (args != null) matches += definition to args
+        }
+        return matches
     }
 }

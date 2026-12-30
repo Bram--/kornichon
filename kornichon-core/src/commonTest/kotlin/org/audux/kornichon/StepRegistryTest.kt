@@ -56,4 +56,20 @@ class StepRegistryTest {
             second.find("I have 5 items")?.second,
         )
     }
+
+    @Test
+    fun findAllReportsOverlappingDefinitions() {
+        val registry =
+            steps<World> {
+                Given("I have {int} items") { _: Int -> }
+                Given("I have {word} items") { _: String -> }
+            }
+        registry.freeze()
+        val matches = registry.findAll("I have 3 items")
+        assertEquals(2, matches.size)
+        assertEquals("I have {int} items", matches[0].first.expression)
+        assertEquals("I have {word} items", matches[1].first.expression)
+        // find() keeps first-match-wins semantics.
+        assertEquals("I have {int} items", registry.find("I have 3 items")?.first?.expression)
+    }
 }

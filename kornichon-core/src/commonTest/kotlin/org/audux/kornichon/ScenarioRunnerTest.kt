@@ -69,6 +69,14 @@ class ScenarioRunnerTest {
     }
 
     @Test
+    fun filteredRunWithSkippedScenariosStillPasses() {
+        val runner = ScenarioRunner(registry()) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"))
+        assertTrue(result.scenarios.any { it.status == ScenarioStatus.SKIPPED })
+        assertTrue(result.passed)
+    }
+
+    @Test
     fun reportsUndefinedSteps() {
         val runner = ScenarioRunner(registry()) { World() }
         val result = runner.run(feature, dryRun = true)
