@@ -13,10 +13,13 @@ public object KornichonTokenTypes {
     /** `Feature:` */
     public val FEATURE_KEYWORD: IElementType = KornichonTokenType("FEATURE_KEYWORD")
 
+    /** `Rule:` */
+    public val RULE_KEYWORD: IElementType = KornichonTokenType("RULE_KEYWORD")
+
     /** `Background:` */
     public val BACKGROUND_KEYWORD: IElementType = KornichonTokenType("BACKGROUND_KEYWORD")
 
-    /** `Scenario:` */
+    /** `Scenario:` / `Example:` */
     public val SCENARIO_KEYWORD: IElementType = KornichonTokenType("SCENARIO_KEYWORD")
 
     /** `Scenario Outline:` / `Scenario Template:` */
@@ -26,7 +29,7 @@ public object KornichonTokenTypes {
     /** `Examples:` / `Scenarios:` */
     public val EXAMPLES_KEYWORD: IElementType = KornichonTokenType("EXAMPLES_KEYWORD")
 
-    /** `Given` / `When` / `Then` / `And` / `But` */
+    /** `Given` / `When` / `Then` / `And` / `But` / `*` */
     public val STEP_KEYWORD: IElementType = KornichonTokenType("STEP_KEYWORD")
 
     /** The text of a step, without its keyword. */
@@ -40,6 +43,9 @@ public object KornichonTokenTypes {
 
     /** A `| table |` row. */
     public val TABLE_ROW: IElementType = KornichonTokenType("TABLE_ROW")
+
+    /** A doc string fence or content line. */
+    public val DOC_STRING: IElementType = KornichonTokenType("DOC_STRING")
 
     /** Any other text (feature description, blank lines). */
     public val TEXT: IElementType = KornichonTokenType("TEXT")

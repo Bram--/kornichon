@@ -14,10 +14,16 @@ class LoginFeatureParsingTest {
     fun parsesTheLoginFeature() {
         val feature = GherkinParser.parse(Features.Login)
         assertEquals("Signing in", feature.name)
-        assertEquals(1, feature.background.size)
+        assertEquals(1, feature.background?.steps?.size)
         assertEquals(2, feature.scenarios.size)
-        assertEquals(1, feature.outlines.size)
-        assertEquals(2, feature.outlines.single().examples.size)
+        assertTrue(feature.outlines.isEmpty())
+        val rule = feature.rules.single()
+        assertEquals("The login form", rule.name)
+        assertEquals(1, rule.scenarios.size)
+        val outline = rule.outlines.single()
+        assertEquals(2, outline.examples.size)
+        assertEquals(listOf("known"), outline.examples[0].tags)
+        assertEquals(listOf("other"), outline.examples[1].tags)
     }
 
     @Test

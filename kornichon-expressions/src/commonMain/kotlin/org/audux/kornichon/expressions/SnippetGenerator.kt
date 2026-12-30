@@ -26,6 +26,8 @@ public object SnippetGenerator {
                     StepKeyword.WHEN -> "When"
                     StepKeyword.THEN -> "Then"
                     StepKeyword.AND -> "And"
+                    StepKeyword.BUT -> "But"
+                    StepKeyword.STAR -> "*"
                 }
             val (expression, parameters) = toExpression(step.text)
             val lambda =

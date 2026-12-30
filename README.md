@@ -55,8 +55,11 @@ val counterSteps = steps<CounterWorld> {
 
 ## Features
 
-- **Gherkin parser:** `Feature`, `Background`, `Scenario`, `Scenario Outline` with `Examples`,
-  tags, `Given`/`When`/`Then`/`And`/`But`, comments and blank lines.
+- **Gherkin parser:** `Feature`, `Rule`, `Background`, `Scenario` (and `Example`),
+  `Scenario Outline` (and `Scenario Template`) with one or more `Examples` (or `Scenarios`)
+  blocks, tags on features, rules, scenarios, outlines and examples, descriptions,
+  `Given`/`When`/`Then`/`And`/`But`/`*` steps, doc strings, data tables, comments and blank
+  lines. English keywords only; parsing is strict and reports the line number of invalid input.
 - **Cucumber-style expressions:** built-in `{string}`, `{int}`, `{float}` and `{word}`, plus custom
   parameter types, inline regexes, optional groups and alternatives.
 - **Kotlin step definition DSL:** `steps {}` and `composeSteps {}` with typed arguments and a world
@@ -183,8 +186,10 @@ check that each one makes a real assertion.
 
 ### Feature file syntax
 
-Kornichon parses the subset of Gherkin it needs. A feature can have tags, a description, a
-`Background`, `Scenario`s and `Scenario Outline`s with `Examples`:
+Kornichon supports the English Gherkin syntax: `Feature`, `Rule`, `Background`, `Scenario` (and
+`Example`), `Scenario Outline` (and `Scenario Template`) with one or more `Examples` (or
+`Scenarios`) blocks, tags on features, rules, scenarios, outlines and examples, descriptions,
+`Given`/`When`/`Then`/`And`/`But`/`*` steps, doc strings and data tables:
 
 ```gherkin
 @login
@@ -202,23 +207,66 @@ Feature: Signing in
     Then I see the greeting "Welcome, Alice"
 
   @slow
-  Scenario Outline: Sign in as different users
-    When I enter the email "<email>"
-    And I enter the password "<password>"
-    And I submit the form
-    Then I see the greeting "<greeting>"
+  Rule: Sign in as different users
+    Scenario Outline: Sign in as <email>
+      When I enter the email "<email>"
+      And I enter the password "<password>"
+      And I submit the form
+      Then I see the greeting "<greeting>"
+      And I see the profile
+        """
+        {"email": "<email>"}
+        """
 
-    Examples:
-      | email             | password   | greeting       |
-      | alice@example.com | wonderland | Welcome, Alice |
-      | bob@example.com   | builder    | Welcome, Bob   |
+      @small
+      Examples: small
+        | email             | password   | greeting       |
+        | alice@example.com | wonderland | Welcome, Alice |
+
+      @large
+      Examples: large
+        | email           | password | greeting     |
+        | bob@example.com | builder  | Welcome, Bob |
 ```
 
-`Background` steps are prepended to every scenario and outline, so they run once per scenario with
-that scenario's fresh world. Each `Examples` row becomes a scenario named
-`Sign in as different users [alice@example.com, wonderland, Welcome, Alice]`; each row substitutes
-`<placeholder>` tokens in the step text. The parsed outline is available on `Feature.outlines` with
-`exampleHeaders` and `examples`. Comments start with `#`; blank lines are ignored.
+`Background` steps are prepended to every scenario and outline in their feature or rule, so they
+run once per scenario with that scenario's fresh world. Each `Examples` row becomes a scenario
+named `Sign in as <email> [alice@example.com, wonderland, Welcome, Alice]`; each row substitutes
+`<placeholder>` tokens in the step text, doc strings, data tables and the outline name. The parsed
+outline is available on `Feature.outlines` with `examples: List<Examples>`, where each `Examples`
+block has its own `name`, `tags`, `headers` and `rows`. Tags are inherited from the feature, rule,
+outline and examples block, and `ScenarioResult.tags` contains the effective tags.
+
+Doc strings use `"""` or ``` ``` ``` fences and may declare a media type after the opening fence.
+Data tables use `|` rows and support `\|`, `\\` and `\n` escapes. Step bodies can read the attached
+argument through `GivenWithContext`/`WhenWithContext`/`ThenWithContext`/`AndWithContext`/
+`ButWithContext` (see [Step arguments](#step-arguments)).
+
+Comments start with `#`; blank lines are ignored. Parsing is strict: an unknown or misplaced line
+throws `GherkinParseException` with the 1-based line number. Only English keywords are supported;
+`# language:` is treated as a comment.
+
+### Step arguments
+
+Use the `*WithContext` DSL helpers when a step needs the doc string or data table attached to it.
+The body still receives the world as its receiver; the `StepContext` parameter exposes the
+`argument`:
+
+```kotlin
+val profileSteps = steps<ProfileWorld> {
+    AndWithContext("I see the profile") { context ->
+        val json = (context.argument as DocString).content
+        profile = parseProfile(json)
+    }
+
+    AndWithContext("I have these rows") { context ->
+        val table = context.argument as DataTable
+        rows = table.body
+    }
+}
+```
+
+`Step.argument` and `StepResult.argument` expose the same `DocString` or `DataTable` for inspection.
 
 ### Kotlin BDD tests without Compose
 
@@ -754,14 +802,30 @@ val feature = GherkinParser.parse(featureText) // featureText is the .feature fi
 println(feature.name)
 feature.scenarios.forEach { scenario ->
     println("${scenario.name} (line ${scenario.line})")
-    scenario.steps.forEach { step -> println("  ${step.keyword} ${step.text}") }
+    scenario.steps.forEach { step ->
+        println("  ${step.keyword} ${step.text}")
+        when (val argument = step.argument) {
+            is DocString -> println("    doc string: ${argument.content}")
+            is DataTable -> println("    table: ${argument.rows}")
+            null -> Unit
+        }
+    }
 }
 feature.outlines.forEach { outline ->
-    println("${outline.name}: ${outline.exampleHeaders} -> ${outline.examples}")
+    outline.examples.forEach { examples ->
+        println("${outline.name} / ${examples.name}: ${examples.headers} -> ${examples.rows}")
+    }
+}
+feature.rules.forEach { rule ->
+    println("Rule: ${rule.name} (line ${rule.line})")
+    rule.scenarios.forEach { scenario -> println("  ${scenario.name}") }
 }
 ```
 
-`GherkinParser.parse` throws `GherkinParseException` when the source has no `Feature:` line.
+`GherkinParser.parse` throws `GherkinParseException` with the 1-based line number when the source is
+invalid, for example when there is no `Feature:` line, a `Background:` appears after a scenario, an
+`Examples:` block is outside a scenario outline, a doc string is unclosed, or a table row has the
+wrong number of cells.
 
 ### Sanitising scenario names
 

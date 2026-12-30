@@ -34,6 +34,7 @@ public class KornichonColorSettingsPage : ColorSettingsPage {
                 AttributesDescriptor("Tag", KornichonHighlighting.TAG),
                 AttributesDescriptor("Comment", KornichonHighlighting.COMMENT),
                 AttributesDescriptor("Table row", KornichonHighlighting.TABLE_ROW),
+                AttributesDescriptor("Doc string", KornichonHighlighting.DOC_STRING),
                 AttributesDescriptor("Text", KornichonHighlighting.TEXT),
             )
 
@@ -45,6 +46,7 @@ public class KornichonColorSettingsPage : ColorSettingsPage {
                 "tag" to KornichonHighlighting.TAG,
                 "comment" to KornichonHighlighting.COMMENT,
                 "tableRow" to KornichonHighlighting.TABLE_ROW,
+                "docString" to KornichonHighlighting.DOC_STRING,
             )
 
         private val DEMO_TEXT =
@@ -53,11 +55,17 @@ public class KornichonColorSettingsPage : ColorSettingsPage {
             <tag>@smoke</tag>
             <keyword>Feature:</keyword> Sample feature
 
-              <keyword>Scenario:</keyword> A sample scenario
-                <stepKeyword>Given</stepKeyword> <stepText>I have 3 items</stepText>
-                <stepKeyword>When</stepKeyword> <stepText>I add 2 items</stepText>
-                <stepKeyword>Then</stepKeyword> <stepText>I have 5 items</stepText>
+              <keyword>Rule:</keyword> A sample rule
+                <keyword>Scenario:</keyword> A sample scenario
+                  <stepKeyword>Given</stepKeyword> <stepText>I have 3 items</stepText>
+                  <stepKeyword>When</stepKeyword> <stepText>I add 2 items</stepText>
+                  <stepKeyword>Then</stepKeyword> <stepText>I have 5 items</stepText>
+                  <stepKeyword>And</stepKeyword> <stepText>I have a doc string</stepText>
+                  <docString>~~~</docString>
+                  <docString>hello</docString>
+                  <docString>~~~</docString>
             """
                 .trimIndent()
+                .replace("~~~", "\"\"\"")
     }
 }

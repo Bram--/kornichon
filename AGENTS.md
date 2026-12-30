@@ -140,6 +140,13 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   the KotlinLang style (4-space indent, trailing commas). `.editorconfig` mirrors those rules for
   IntelliJ/Android Studio. `ktfmtCheck` is wired into `check`, so `./gradlew build` fails on
   unformatted Kotlin.
+- **The Gherkin parser is strict and English-only.** It supports `Feature`, `Rule`, `Background`,
+  `Scenario`/`Example`, `Scenario Outline`/`Scenario Template` with multiple `Examples`/`Scenarios`
+  blocks, tags on features/rules/scenarios/outlines/examples, descriptions,
+  `Given`/`When`/`Then`/`And`/`But`/`*`, doc strings and data tables. Unknown or misplaced lines
+  throw `GherkinParseException` with the 1-based line number. Localized Gherkin (`# language:`) is
+  not supported. Step bodies read doc strings and data tables through the `*WithContext` DSL
+  helpers; `Step.argument` and `StepResult.argument` expose them for inspection.
 - **SonarQube reads `sonar-project.properties` through `kornichon.sonar`.** The Gradle plugin does
   not read that file on its own; the convention plugin loads it into the `sonar` extension. Do not
   set `sonar.sources`/`sonar.tests` there: the Gradle plugin computes them per module from the

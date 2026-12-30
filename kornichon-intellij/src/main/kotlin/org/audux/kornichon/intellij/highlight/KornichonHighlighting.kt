@@ -6,14 +6,14 @@ import com.intellij.openapi.editor.colors.TextAttributesKey
 
 /** The text-attribute keys used to highlight Kornichon feature files. */
 public object KornichonHighlighting {
-    /** `Feature:`, `Scenario:`, `Background:`, `Examples:` and outline keywords. */
+    /** `Feature:`, `Rule:`, `Scenario:`, `Background:`, `Examples:` and outline keywords. */
     public val KEYWORD: TextAttributesKey =
         TextAttributesKey.createTextAttributesKey(
             "KORNICHON_KEYWORD",
             DefaultLanguageHighlighterColors.KEYWORD,
         )
 
-    /** `Given` / `When` / `Then` / `And` / `But`. */
+    /** `Given` / `When` / `Then` / `And` / `But` / `*`. */
     public val STEP_KEYWORD: TextAttributesKey =
         TextAttributesKey.createTextAttributesKey(
             "KORNICHON_STEP_KEYWORD",
@@ -46,6 +46,13 @@ public object KornichonHighlighting {
         TextAttributesKey.createTextAttributesKey(
             "KORNICHON_TABLE_ROW",
             DefaultLanguageHighlighterColors.NUMBER,
+        )
+
+    /** A doc string fence or content line. */
+    public val DOC_STRING: TextAttributesKey =
+        TextAttributesKey.createTextAttributesKey(
+            "KORNICHON_DOC_STRING",
+            DefaultLanguageHighlighterColors.STRING,
         )
 
     /** Plain text such as the feature description. */

@@ -15,8 +15,8 @@ class LoginFeatureTest : SampleComposeTestBase() {
         val feature = GherkinParser.parse(Features.Login)
         val runner = ComposeScenarioRunner(loginSteps)
         return runner.run(feature, reporter = ConsoleReporter()) { results ->
-            // 2 scenarios + 2 outline examples.
-            assertEquals(4, results.size)
+            // 2 top-level scenarios + 1 rule scenario + 2 outline examples.
+            assertEquals(5, results.size)
             results.forEach { result ->
                 assertTrue(
                     result.status == ScenarioStatus.PASSED,

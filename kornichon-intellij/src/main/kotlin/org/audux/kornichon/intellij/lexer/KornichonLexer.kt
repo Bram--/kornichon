@@ -6,9 +6,10 @@ import com.intellij.psi.tree.IElementType
 /**
  * A line-oriented lexer for Kornichon Gherkin files.
  *
- * Each line is classified by its leading token: a keyword (`Feature:`, `Scenario:`, `Given`, …), a
- * tag, a comment, a table row, or plain text. The lexer emits one token per line segment plus an
- * [KornichonTokenTypes.EOL] token, which keeps the annotator and reference contributor simple.
+ * Each line is classified by its leading token: a keyword (`Feature:`, `Rule:`, `Scenario:`,
+ * `Given`, …), a tag, a comment, a table row, a doc string, or plain text. The lexer emits one
+ * token per line segment plus an [KornichonTokenTypes.EOL] token, which keeps the annotator and
+ * reference contributor simple.
  */
 public class KornichonLexer : LexerBase() {
     private var buffer: CharSequence = ""
@@ -23,6 +24,9 @@ public class KornichonLexer : LexerBase() {
      */
     private var afterStepKeyword: Boolean = false
 
+    /** The delimiter of the doc string currently being lexed, or `null` outside a doc string. */
+    private var docStringDelimiter: String? = null
+
     override fun start(buffer: CharSequence, startOffset: Int, endOffset: Int, initialState: Int) {
         this.buffer = buffer
         this.endOffset = endOffset
@@ -30,6 +34,7 @@ public class KornichonLexer : LexerBase() {
         this.tokenEnd = startOffset
         this.tokenType = null
         this.afterStepKeyword = false
+        this.docStringDelimiter = null
         advance()
     }
 
@@ -73,6 +78,23 @@ public class KornichonLexer : LexerBase() {
         val line = buffer.subSequence(tokenStart, lineEnd).toString()
         val trimmed = line.trimStart()
         val leading = line.length - trimmed.length
+
+        val activeDocString = docStringDelimiter
+        if (activeDocString != null) {
+            tokenType = KornichonTokenTypes.DOC_STRING
+            tokenEnd = lineEnd
+            if (trimmed.trimEnd() == activeDocString) {
+                docStringDelimiter = null
+            }
+            return
+        }
+        if (trimmed.startsWith("\"\"\"") || trimmed.startsWith("```")) {
+            val delimiter = if (trimmed.startsWith("\"\"\"")) "\"\"\"" else "```"
+            tokenType = KornichonTokenTypes.DOC_STRING
+            tokenEnd = lineEnd
+            docStringDelimiter = delimiter
+            return
+        }
 
         when {
             trimmed.isEmpty() -> {
@@ -139,6 +161,7 @@ public class KornichonLexer : LexerBase() {
         private val KEYWORDS: List<Keyword> =
             listOf(
                 Keyword("Feature:", KornichonTokenTypes.FEATURE_KEYWORD, "Feature:".length),
+                Keyword("Rule:", KornichonTokenTypes.RULE_KEYWORD, "Rule:".length),
                 Keyword(
                     "Background:",
                     KornichonTokenTypes.BACKGROUND_KEYWORD,
@@ -155,6 +178,7 @@ public class KornichonLexer : LexerBase() {
                     "Scenario Template:".length,
                 ),
                 Keyword("Scenario:", KornichonTokenTypes.SCENARIO_KEYWORD, "Scenario:".length),
+                Keyword("Example:", KornichonTokenTypes.SCENARIO_KEYWORD, "Example:".length),
                 Keyword("Examples:", KornichonTokenTypes.EXAMPLES_KEYWORD, "Examples:".length),
                 Keyword("Scenarios:", KornichonTokenTypes.EXAMPLES_KEYWORD, "Scenarios:".length),
                 Keyword("Given", KornichonTokenTypes.STEP_KEYWORD, "Given".length),
@@ -162,6 +186,7 @@ public class KornichonLexer : LexerBase() {
                 Keyword("Then", KornichonTokenTypes.STEP_KEYWORD, "Then".length),
                 Keyword("And", KornichonTokenTypes.STEP_KEYWORD, "And".length),
                 Keyword("But", KornichonTokenTypes.STEP_KEYWORD, "But".length),
+                Keyword("*", KornichonTokenTypes.STEP_KEYWORD, 1),
             )
     }
 }

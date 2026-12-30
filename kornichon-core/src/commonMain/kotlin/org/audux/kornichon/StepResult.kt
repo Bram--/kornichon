@@ -1,5 +1,6 @@
 package org.audux.kornichon
 
+import org.audux.kornichon.expressions.gherkin.StepArgument
 import org.audux.kornichon.expressions.gherkin.StepKeyword
 
 /** The outcome of running a single step. */
@@ -27,4 +28,6 @@ public data class StepResult(
     val status: StepStatus,
     /** The error thrown by a failing step, if any. */
     val error: Throwable? = null,
+    /** The doc string or data table attached to the step, if any. */
+    val argument: StepArgument? = null,
 )

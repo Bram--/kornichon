@@ -18,13 +18,31 @@ Feature: Signing in
     And I submit the form
     Then I see the error "Invalid credentials"
 
-  Scenario Outline: Sign in as different users
-    When I enter the email "<email>"
-    And I enter the password "<password>"
-    And I submit the form
-    Then I see the greeting "<greeting>"
+  @form
+  Rule: The login form
+    Scenario: The form has the expected fields
+      And I see the login form
+        """
+        email, password, submit
+        """
+      And I see the login fields
+        | field    | tag      |
+        | email    | email    |
+        | password | password |
+        | submit   | submit   |
 
-    Examples:
-      | email             | password   | greeting       |
-      | alice@example.com | wonderland | Welcome, Alice |
-      | bob@example.com   | builder    | Welcome, Bob   |
+    Scenario Outline: Sign in as different users
+      When I enter the email "<email>"
+      And I enter the password "<password>"
+      And I submit the form
+      Then I see the greeting "<greeting>"
+
+      @known
+      Examples: known users
+        | email             | password   | greeting       |
+        | alice@example.com | wonderland | Welcome, Alice |
+
+      @other
+      Examples: other users
+        | email           | password | greeting     |
+        | bob@example.com | builder  | Welcome, Bob |

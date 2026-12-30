@@ -1,6 +1,7 @@
 package org.audux.kornichon
 
 import org.audux.kornichon.expressions.gherkin.Feature
+import org.audux.kornichon.expressions.gherkin.Rule
 import org.audux.kornichon.expressions.gherkin.Scenario
 
 /**
@@ -33,6 +34,13 @@ public interface StreamingReporter : Reporter {
      * @param feature the parsed feature that is about to run.
      */
     public fun onFeatureStart(feature: Feature) {}
+
+    /**
+     * Called before the first scenario of a rule runs.
+     *
+     * @param rule the rule that is about to run.
+     */
+    public fun onRuleStart(rule: Rule) {}
 
     /**
      * Called before a scenario's steps run.

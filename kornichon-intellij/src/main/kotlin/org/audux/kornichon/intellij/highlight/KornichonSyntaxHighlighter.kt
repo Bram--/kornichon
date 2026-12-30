@@ -19,6 +19,7 @@ public class KornichonSyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> =
         when (tokenType) {
             KornichonTokenTypes.FEATURE_KEYWORD,
+            KornichonTokenTypes.RULE_KEYWORD,
             KornichonTokenTypes.BACKGROUND_KEYWORD,
             KornichonTokenTypes.SCENARIO_KEYWORD,
             KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
@@ -29,6 +30,7 @@ public class KornichonSyntaxHighlighter : SyntaxHighlighterBase() {
             KornichonTokenTypes.TAG -> pack(KornichonHighlighting.TAG)
             KornichonTokenTypes.COMMENT -> pack(KornichonHighlighting.COMMENT)
             KornichonTokenTypes.TABLE_ROW -> pack(KornichonHighlighting.TABLE_ROW)
+            KornichonTokenTypes.DOC_STRING -> pack(KornichonHighlighting.DOC_STRING)
             KornichonTokenTypes.TEXT -> pack(KornichonHighlighting.TEXT)
             else -> TextAttributesKey.EMPTY_ARRAY
         }

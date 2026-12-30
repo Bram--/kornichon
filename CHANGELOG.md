@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** the Gherkin model and parser now cover the full English Gherkin syntax.
+  `Feature.background` is a `Background?` instead of a `List<Step>`, and `ScenarioOutline.examples`
+  is a `List<Examples>` instead of a `List<List<String>>` (use `examples.flatMap { it.rows }` for
+  the old rows). `Feature` and `Rule` expose `children` in declaration order, with `scenarios`,
+  `outlines` and `rules` as computed views. `Scenario.steps` no longer includes background steps;
+  the runner prepends feature and rule backgrounds. `StepKeyword` adds `BUT` and `STAR`.
+  `StepDefinition.body` and `StepRegistry.add` take a `StepArgument?`, `ScenarioResult` adds
+  `ruleName`, and `StreamingReporter` adds `onRuleStart`. The parser is now strict: unknown or
+  misplaced lines throw `GherkinParseException` with the 1-based line number instead of being
+  silently ignored.
 - `samples/login`: now uses the `org.audux.kornichon` Gradle plugin instead of a hand-written
   `generateFeatureSources` task, and reads the generated `Features.Login` constant. The internal
   `kornichon.kmp-library` convention extension was renamed from `kornichon` to `kornichonLibrary`
@@ -35,6 +45,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `kornichon-expressions`: full English Gherkin support: `Rule`, `Background` descriptions, the
+  `Example` alias, `Scenario Template`/`Scenarios` aliases, multiple `Examples` blocks with names
+  and tags, tags on features/rules/scenarios/outlines/examples, descriptions on all containers,
+  `*` steps, doc strings (with media type and indentation stripping), data tables (with `\|`, `\\`
+  and `\n` escapes), line numbers on every node, and strict line-numbered `GherkinParseException`
+  errors.
+- `kornichon-core`: `ScenarioRunner` runs rules in declaration order, prepends feature and rule
+  backgrounds, inherits tags from the feature, rule, outline and examples block, expands every
+  `Examples` block, and substitutes placeholders in step text, doc strings, data tables and outline
+  names. `StepContext` and the `GivenWithContext`/`WhenWithContext`/`ThenWithContext`/
+  `AndWithContext`/`ButWithContext` DSL helpers expose doc strings and data tables to step bodies;
+  `StepResult.argument` exposes them to reporters. `ConsoleReporter` prints rule headers and step
+  arguments, and `DryRunReporter` expands outlines and rules.
+- `kornichon-intellij`: syntax highlighting for `Rule:`, `Example:`, `*` steps and doc strings.
 - `kornichon-gradle-plugin`: Gradle plugin `org.audux.kornichon` that embeds every `*.feature` file
   under `src/commonTest/resources/features` as a Kotlin string constant (`Features.Login`) and adds
   the generated source to the `commonTest` source set. It escapes Gherkin docstrings (`"""`) and

@@ -91,6 +91,40 @@ class KornichonLexerTest {
     }
 
     @Test
+    fun `classifies rule and example keywords`() {
+        assertEquals(KornichonTokenTypes.RULE_KEYWORD, tokenize("Rule: A rule").first().first)
+        assertEquals(
+            KornichonTokenTypes.SCENARIO_KEYWORD,
+            tokenize("Example: One").first().first,
+        )
+    }
+
+    @Test
+    fun `classifies star step keyword`() {
+        val tokens = tokenize("* I have 3 items")
+        assertEquals(KornichonTokenTypes.STEP_KEYWORD, tokens[0].first)
+        assertEquals("*", tokens[0].second)
+        assertEquals(KornichonTokenTypes.STEP_TEXT, tokens[1].first)
+    }
+
+    @Test
+    fun `classifies doc string fences and content`() {
+        val source = "Given a doc string\n  \"\"\"json\n  {\"a\": 1}\n  \"\"\"\n"
+        val docTokens = tokenize(source).filter { it.first == KornichonTokenTypes.DOC_STRING }
+        assertEquals(3, docTokens.size)
+        assertEquals("  \"\"\"json", docTokens[0].second)
+        assertEquals("  {\"a\": 1}", docTokens[1].second)
+        assertEquals("  \"\"\"", docTokens[2].second)
+    }
+
+    @Test
+    fun `classifies backtick doc strings`() {
+        val source = "Given a doc string\n  ```\n  hello\n  ```\n"
+        val docTokens = tokenize(source).filter { it.first == KornichonTokenTypes.DOC_STRING }
+        assertEquals(3, docTokens.size)
+    }
+
+    @Test
     fun `emits an EOL token for each newline`() {
         val tokens = tokenize("Feature: Sample\nGiven a step")
         val eol = tokens.first { it.first == KornichonTokenTypes.EOL }

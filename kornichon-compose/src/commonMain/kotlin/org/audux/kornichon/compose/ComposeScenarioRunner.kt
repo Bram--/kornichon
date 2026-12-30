@@ -12,10 +12,11 @@ import org.audux.kornichon.StepStatus
 import org.audux.kornichon.StreamingReporter
 import org.audux.kornichon.TagFilter
 import org.audux.kornichon.executeScenario
+import org.audux.kornichon.expand
 import org.audux.kornichon.expressions.gherkin.Feature
+import org.audux.kornichon.expressions.gherkin.Rule
 import org.audux.kornichon.expressions.gherkin.Scenario
 import org.audux.kornichon.expressions.gherkin.ScenarioOutline
-import org.audux.kornichon.expressions.gherkin.Step
 
 /**
  * A world that exposes the active [ComposeUiTest] scope to step bodies.
@@ -48,11 +49,15 @@ public class ComposeWorld {
  * Runs Gherkin scenarios inside a Compose UI test, creating a fresh [ComposeWorld] per scenario.
  *
  * Each scenario is executed inside [runComposeUiTest], so step bodies can use the Compose UI test
- * APIs (`onNodeWithTag`, `performClick`, …) through [ComposeWorld.composeTest].
+ * APIs (`onNodeWithTag`, `performClick`, …) through [ComposeWorld.composeTest]. Scenarios, outlines
+ * and rules run in declaration order; feature and rule backgrounds are prepended and tags are
+ * inherited from the feature, rule, outline and examples block.
  */
 public class ComposeScenarioRunner(
     private val registry: StepRegistry<ComposeWorld>,
 ) {
+    private data class PlannedScenario(val scenario: Scenario, val rule: Rule?)
+
     /**
      * Runs every scenario in [feature] that satisfies [tagFilter] inside a Compose UI test.
      *
@@ -78,10 +83,7 @@ public class ComposeScenarioRunner(
     ): TestResult {
         registry.freeze()
         val streaming = reporter as? StreamingReporter
-        val scenarios = buildList {
-            addAll(feature.scenarios)
-            feature.outlines.forEach { outline -> addAll(expandOutline(outline)) }
-        }
+        val planned = plan(feature)
         val results = mutableListOf<ScenarioResult>()
         var chain = resolvedTestResult()
         if (streaming != null) {
@@ -90,9 +92,20 @@ public class ComposeScenarioRunner(
                 resolvedTestResult()
             }
         }
-        scenarios.forEach { scenario ->
+        var lastRule: Rule? = null
+        planned.forEach { plan ->
+            val rule = plan.rule
+            if (rule != null && rule !== lastRule) {
+                lastRule = rule
+                chain = chain.thenRun {
+                    streaming?.onRuleStart(rule)
+                    resolvedTestResult()
+                }
+            }
             chain = chain.thenRun {
-                runScenario(scenario, tagFilter, streaming) { result -> results += result }
+                runScenario(plan.scenario, rule?.name, tagFilter, streaming) { result ->
+                    results += result
+                }
             }
         }
         return chain.thenRun {
@@ -107,28 +120,104 @@ public class ComposeScenarioRunner(
         }
     }
 
+    private fun plan(feature: Feature): List<PlannedScenario> = buildList {
+        val featureBackground = feature.background?.steps.orEmpty()
+        feature.children.forEach { child ->
+            when (child) {
+                is Scenario -> {
+                    add(
+                        PlannedScenario(
+                            scenario =
+                                child.copy(
+                                    steps = featureBackground + child.steps,
+                                    tags = (feature.tags + child.tags).distinct(),
+                                ),
+                            rule = null,
+                        ),
+                    )
+                }
+                is ScenarioOutline -> {
+                    child.expand(feature.tags, emptyList()).forEach { scenario ->
+                        add(
+                            PlannedScenario(
+                                scenario =
+                                    scenario.copy(steps = featureBackground + scenario.steps),
+                                rule = null,
+                            ),
+                        )
+                    }
+                }
+                is Rule -> {
+                    val ruleBackground = featureBackground + child.background?.steps.orEmpty()
+                    child.children.forEach { ruleChild ->
+                        when (ruleChild) {
+                            is Scenario -> {
+                                add(
+                                    PlannedScenario(
+                                        scenario =
+                                            ruleChild.copy(
+                                                steps = ruleBackground + ruleChild.steps,
+                                                tags =
+                                                    (feature.tags + child.tags + ruleChild.tags)
+                                                        .distinct(),
+                                            ),
+                                        rule = child,
+                                    ),
+                                )
+                            }
+                            is ScenarioOutline -> {
+                                ruleChild.expand(feature.tags, child.tags).forEach { scenario ->
+                                    add(
+                                        PlannedScenario(
+                                            scenario =
+                                                scenario.copy(
+                                                    steps = ruleBackground + scenario.steps,
+                                                ),
+                                            rule = child,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @OptIn(ExperimentalTestApi::class)
     private fun runScenario(
         scenario: Scenario,
+        ruleName: String?,
         tagFilter: TagFilter,
         reporter: StreamingReporter?,
         onResult: (ScenarioResult) -> Unit,
     ): TestResult {
         reporter?.onScenarioStart(scenario)
         if (!tagFilter.matches(scenario.tags.toSet())) {
-            val steps = scenario.steps.map { StepResult(it.keyword, it.text, StepStatus.SKIPPED) }
+            val steps =
+                scenario.steps.map { step ->
+                    StepResult(
+                        step.keyword,
+                        step.text,
+                        StepStatus.SKIPPED,
+                        argument = step.argument,
+                    )
+                }
             steps.forEach { reporter?.onStepResult(it) }
-            val result = ScenarioResult.fromSteps(scenario.name, steps, scenario.tags)
+            val result = ScenarioResult.fromSteps(scenario.name, steps, scenario.tags, ruleName)
             reporter?.onScenarioResult(result)
             onResult(result)
             return resolvedTestResult()
         }
-        var result = ScenarioResult.fromSteps(scenario.name, emptyList(), scenario.tags)
+        var result = ScenarioResult.fromSteps(scenario.name, emptyList(), scenario.tags, ruleName)
         return runComposeUiTest {
             val world = ComposeWorld()
             world.bind(this)
             try {
-                result = executeSteps(scenario, world) { step -> reporter?.onStepResult(step) }
+                result =
+                    executeSteps(scenario, world) { step -> reporter?.onStepResult(step) }
+                        .copy(ruleName = ruleName)
             } finally {
                 world.unbind()
             }
@@ -151,27 +240,4 @@ public class ComposeScenarioRunner(
         world: ComposeWorld,
         onStep: (StepResult) -> Unit = {},
     ): ScenarioResult = executeScenario(scenario, registry, world, onStep = onStep)
-
-    internal fun expandOutline(outline: ScenarioOutline): List<Scenario> =
-        outline.examples.map { row ->
-            val values = outline.exampleHeaders.zip(row).toMap()
-            val steps =
-                outline.steps.map { step ->
-                    Step(step.keyword, substitute(step.text, values), step.line)
-                }
-            Scenario(
-                name = "${outline.name} [${row.joinToString(", ")}]",
-                steps = steps,
-                tags = outline.tags,
-                line = outline.line,
-            )
-        }
-
-    internal fun substitute(text: String, values: Map<String, String>): String {
-        var result = text
-        values.forEach { (key, value) ->
-            result = result.replace("<$key>", value)
-        }
-        return result
-    }
 }

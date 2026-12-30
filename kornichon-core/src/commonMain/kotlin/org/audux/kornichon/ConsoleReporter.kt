@@ -1,6 +1,9 @@
 package org.audux.kornichon
 
+import org.audux.kornichon.expressions.gherkin.DataTable
+import org.audux.kornichon.expressions.gherkin.DocString
 import org.audux.kornichon.expressions.gherkin.Feature
+import org.audux.kornichon.expressions.gherkin.Rule
 import org.audux.kornichon.expressions.gherkin.Scenario
 import org.audux.kornichon.expressions.gherkin.StepKeyword
 
@@ -14,8 +17,9 @@ private const val GRAY = "\u001B[90m"
 /**
  * Prints a Cucumber-style report of a feature run to the console.
  *
- * The report lists the feature, its scenarios and every step, coloured green for passed steps and
- * red for failed steps. Pass it to [ScenarioRunner.run] or `ComposeScenarioRunner.run`:
+ * The report lists the feature, its rules, scenarios and every step, coloured green for passed
+ * steps and red for failed steps. Doc strings and data tables are printed under their step. Pass it
+ * to [ScenarioRunner.run] or `ComposeScenarioRunner.run`:
  * ```kotlin
  * val feature = GherkinParser.parse(featureText)
  * val result = ScenarioRunner(steps) { World() }.run(feature, reporter = ConsoleReporter())
@@ -49,7 +53,15 @@ public class ConsoleReporter(
      */
     public override fun report(feature: Feature, results: List<ScenarioResult>) {
         writeFeature(feature)
+        var lastRule: String? = null
         results.forEach { result ->
+            if (result.ruleName != lastRule) {
+                lastRule = result.ruleName
+                if (result.ruleName != null) {
+                    write("")
+                    write("  ${bold("Rule: ${result.ruleName}")}")
+                }
+            }
             write("")
             writeScenario(result)
         }
@@ -60,6 +72,12 @@ public class ConsoleReporter(
     /** Prints the feature header before the first scenario runs. */
     public override fun onFeatureStart(feature: Feature) {
         writeFeature(feature)
+    }
+
+    /** Prints the rule header before the first scenario of the rule runs. */
+    public override fun onRuleStart(rule: Rule) {
+        write("")
+        write("  ${bold("Rule: ${rule.name}")}")
     }
 
     /** Prints the scenario header before its steps run. */
@@ -116,6 +134,21 @@ public class ConsoleReporter(
                 StepStatus.SKIPPED -> "-" to GRAY
             }
         write(colorize("    $symbol ${step.keyword.label()} ${step.text}", statusColor))
+        when (val argument = step.argument) {
+            is DocString -> {
+                val opening =
+                    if (argument.mediaType != null) "\"\"\"${argument.mediaType}" else "\"\"\""
+                write(colorize("      $opening", GRAY))
+                argument.content.lines().forEach { line -> write(colorize("      $line", GRAY)) }
+                write(colorize("      \"\"\"", GRAY))
+            }
+            is DataTable -> {
+                argument.rows.forEach { row ->
+                    write(colorize("      | ${row.joinToString(" | ")} |", GRAY))
+                }
+            }
+            null -> Unit
+        }
         if (step.status == StepStatus.FAILED && step.error != null) {
             val message = step.error.message ?: step.error.toString()
             message.lines().forEach { line -> write(colorize("      $line", RED)) }
@@ -153,5 +186,7 @@ public class ConsoleReporter(
             StepKeyword.WHEN -> "When"
             StepKeyword.THEN -> "Then"
             StepKeyword.AND -> "And"
+            StepKeyword.BUT -> "But"
+            StepKeyword.STAR -> "*"
         }
 }

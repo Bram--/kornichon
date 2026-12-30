@@ -7,7 +7,8 @@ import org.audux.kornichon.expressions.gherkin.Scenario
  * step.
  *
  * Steps after the first failure or undefined step are recorded as [StepStatus.SKIPPED]. When
- * [dryRun] is `true`, steps are matched but not executed.
+ * [dryRun] is `true`, steps are matched but not executed. Each step's doc string or data table is
+ * passed to the matching step body and copied onto the [StepResult].
  *
  * @param W the world type.
  * @param scenario the scenario to run.
@@ -29,22 +30,44 @@ public fun <W : Any> executeScenario(
     scenario.steps.forEach { step ->
         val result =
             if (stopped) {
-                StepResult(step.keyword, step.text, StepStatus.SKIPPED)
+                StepResult(step.keyword, step.text, StepStatus.SKIPPED, argument = step.argument)
             } else {
                 val match = registry.find(step.text)
                 when {
                     match == null -> {
                         stopped = true
-                        StepResult(step.keyword, step.text, StepStatus.UNDEFINED)
+                        StepResult(
+                            step.keyword,
+                            step.text,
+                            StepStatus.UNDEFINED,
+                            argument = step.argument,
+                        )
                     }
-                    dryRun -> StepResult(step.keyword, step.text, StepStatus.PASSED)
+                    dryRun ->
+                        StepResult(
+                            step.keyword,
+                            step.text,
+                            StepStatus.PASSED,
+                            argument = step.argument,
+                        )
                     else -> {
                         try {
-                            match.first.body(world, match.second)
-                            StepResult(step.keyword, step.text, StepStatus.PASSED)
+                            match.first.body(world, match.second, step.argument)
+                            StepResult(
+                                step.keyword,
+                                step.text,
+                                StepStatus.PASSED,
+                                argument = step.argument,
+                            )
                         } catch (error: Throwable) {
                             stopped = true
-                            StepResult(step.keyword, step.text, StepStatus.FAILED, error)
+                            StepResult(
+                                step.keyword,
+                                step.text,
+                                StepStatus.FAILED,
+                                error,
+                                step.argument,
+                            )
                         }
                     }
                 }

@@ -3,6 +3,7 @@ package org.audux.kornichon
 import org.audux.kornichon.expressions.CompiledExpression
 import org.audux.kornichon.expressions.ExpressionCompiler
 import org.audux.kornichon.expressions.ParameterType
+import org.audux.kornichon.expressions.gherkin.StepArgument
 
 /**
  * A registered step definition: a compiled expression plus the glue that runs it.
@@ -11,13 +12,13 @@ import org.audux.kornichon.expressions.ParameterType
  * @property expression the original step expression text.
  * @property compiled the compiled expression used for matching, or `null` before
  *   [StepRegistry.freeze].
- * @property body the glue invoked with the world and the captured arguments.
+ * @property body the glue invoked with the world, the captured arguments and the step argument.
  */
 public class StepDefinition<W : Any>
 internal constructor(
     public val expression: String,
     public val compiled: CompiledExpression?,
-    public val body: (W, List<Any?>) -> Unit,
+    public val body: (W, List<Any?>, StepArgument?) -> Unit,
 )
 
 /**
@@ -40,7 +41,7 @@ public class StepRegistry<W : Any> {
     }
 
     /** Registers a step definition for [expression]. */
-    public fun add(expression: String, body: (W, List<Any?>) -> Unit) {
+    public fun add(expression: String, body: (W, List<Any?>, StepArgument?) -> Unit) {
         check(!frozen) { "Cannot register step '$expression' after the registry is frozen" }
         definitions += StepDefinition(expression, compiled = null, body = body)
     }

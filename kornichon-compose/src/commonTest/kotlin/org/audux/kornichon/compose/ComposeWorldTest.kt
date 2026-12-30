@@ -18,6 +18,8 @@ import kotlinx.coroutines.test.TestResult
 import org.audux.kornichon.ScenarioStatus
 import org.audux.kornichon.StepStatus
 import org.audux.kornichon.TagFilter
+import org.audux.kornichon.expand
+import org.audux.kornichon.expressions.gherkin.Examples
 import org.audux.kornichon.expressions.gherkin.GherkinParser
 import org.audux.kornichon.expressions.gherkin.Scenario
 import org.audux.kornichon.expressions.gherkin.ScenarioOutline
@@ -90,13 +92,17 @@ class ComposeWorldTest {
             ScenarioOutline(
                 name = "Add",
                 steps = listOf(Step(StepKeyword.WHEN, "I add <amount>", 1)),
-                exampleHeaders = listOf("amount"),
-                examples = listOf(listOf("1"), listOf("2")),
+                examples =
+                    listOf(
+                        Examples(
+                            headers = listOf("amount"),
+                            rows = listOf(listOf("1"), listOf("2")),
+                        ),
+                    ),
                 tags = listOf("fast"),
                 line = 3,
             )
-        val runner = ComposeScenarioRunner(composeSteps {})
-        val expanded = runner.expandOutline(outline)
+        val expanded = outline.expand()
         assertEquals(listOf("Add [1]", "Add [2]"), expanded.map { it.name })
         assertEquals(listOf("I add 1", "I add 2"), expanded.map { it.steps.single().text })
         assertTrue(expanded.all { it.tags == listOf("fast") })
@@ -211,7 +217,7 @@ class ComposeWorldTest {
             )
         inputs.forEach { text ->
             val match = requireNotNull(registry.find(text)) { "No step matched '$text'" }
-            match.first.body(world, match.second)
+            match.first.body(world, match.second, null)
         }
         assertEquals(
             listOf(

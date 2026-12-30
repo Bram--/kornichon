@@ -48,6 +48,7 @@ public class KornichonAnnotator : Annotator {
     private fun attributeKeyFor(type: Any?): TextAttributesKey? =
         when (type) {
             KornichonTokenTypes.FEATURE_KEYWORD,
+            KornichonTokenTypes.RULE_KEYWORD,
             KornichonTokenTypes.BACKGROUND_KEYWORD,
             KornichonTokenTypes.SCENARIO_KEYWORD,
             KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
@@ -58,6 +59,7 @@ public class KornichonAnnotator : Annotator {
             KornichonTokenTypes.TAG -> KornichonHighlighting.TAG
             KornichonTokenTypes.COMMENT -> KornichonHighlighting.COMMENT
             KornichonTokenTypes.TABLE_ROW -> KornichonHighlighting.TABLE_ROW
+            KornichonTokenTypes.DOC_STRING -> KornichonHighlighting.DOC_STRING
             KornichonTokenTypes.TEXT -> KornichonHighlighting.TEXT
             else -> null
         }
