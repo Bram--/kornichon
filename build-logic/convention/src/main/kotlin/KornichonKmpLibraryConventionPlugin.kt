@@ -179,20 +179,19 @@ class KornichonKmpLibraryConventionPlugin : Plugin<Project> {
                 )
             }
 
-            // Modules without a JVM target (for example the Compose adapter) still run their
-            // common tests on the Android host. Generate a JaCoCo report for that target so
-            // SonarQube can measure coverage for those modules too.
+            // Every module with an Android target runs its common tests on the Android host.
+            // Generate a JaCoCo report for that target so SonarQube can measure coverage for
+            // `androidMain` code as well as `commonMain` (the JVM report only covers `jvmMain` and
+            // `commonMain`).
             afterEvaluate {
-                if (!kornichonLibrary.jvm) {
-                    val androidTarget = kotlin.targets.findByName("android")
-                    if (androidTarget != null) {
-                        registerJacocoReport(
-                            taskName = "jacocoAndroidHostTestReport",
-                            testTaskName = "testAndroidHostTest",
-                            compilation = androidTarget.compilations.getByName("main"),
-                            reportName = "jacocoAndroidHostTestReport",
-                        )
-                    }
+                val androidTarget = kotlin.targets.findByName("android")
+                if (androidTarget != null) {
+                    registerJacocoReport(
+                        taskName = "jacocoAndroidHostTestReport",
+                        testTaskName = "testAndroidHostTest",
+                        compilation = androidTarget.compilations.getByName("main"),
+                        reportName = "jacocoAndroidHostTestReport",
+                    )
                 }
             }
 

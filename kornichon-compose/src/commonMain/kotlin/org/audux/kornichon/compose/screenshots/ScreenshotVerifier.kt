@@ -6,7 +6,11 @@ import org.audux.kornichon.expressions.TestNameSanitiser
  * Compares a captured screenshot with its golden, or updates the golden when
  * [ScreenshotConfig.update] is `true`.
  */
-internal class ScreenshotVerifier(private val config: ScreenshotConfig) {
+internal class ScreenshotVerifier(
+    private val config: ScreenshotConfig,
+    private val decode: (ByteArray) -> ScreenshotImage = ::decodePng,
+    private val encode: (ScreenshotImage) -> ByteArray = ::encodePng,
+) {
     /**
      * Records a screenshot for a failed scenario under `failures/<platform>/`.
      *
@@ -35,8 +39,8 @@ internal class ScreenshotVerifier(private val config: ScreenshotConfig) {
                     "Run ./gradlew updateScreenshots to create it.",
             )
         }
-        val expected = decodePng(golden)
-        val actual = decodePng(png)
+        val expected = decode(golden)
+        val actual = decode(png)
         val result =
             ScreenshotComparison.compare(
                 expected = expected,
@@ -51,7 +55,7 @@ internal class ScreenshotVerifier(private val config: ScreenshotConfig) {
         config.transport.writeOutput(actualPath, png)
         config.transport.writeOutput(
             diffPath,
-            encodePng(ScreenshotComparison.diff(expected, actual, config.maxChannelDelta)),
+            encode(ScreenshotComparison.diff(expected, actual, config.maxChannelDelta)),
         )
         val details =
             if (!result.dimensionsMatch) {

@@ -8,7 +8,14 @@ public actual fun defaultScreenshotTransport(
     goldenDirectory: String,
     outputDirectory: String,
 ): ScreenshotTransport =
-    if (isRobolectric()) {
+    defaultScreenshotTransport(goldenDirectory, outputDirectory, Build.FINGERPRINT)
+
+internal fun defaultScreenshotTransport(
+    goldenDirectory: String,
+    outputDirectory: String,
+    fingerprint: String?,
+): ScreenshotTransport =
+    if (isRobolectric(fingerprint)) {
         AndroidFileScreenshotTransport(goldenDirectory, outputDirectory)
     } else {
         AndroidDeviceScreenshotTransport()
@@ -19,7 +26,8 @@ internal actual fun createFileScreenshotTransport(
     outputDirectory: String,
 ): ScreenshotTransport = AndroidFileScreenshotTransport(goldenDirectory, outputDirectory)
 
-private fun isRobolectric(): Boolean = Build.FINGERPRINT.lowercase() == "robolectric"
+internal fun isRobolectric(fingerprint: String?): Boolean =
+    fingerprint?.lowercase() == "robolectric"
 
 private class AndroidFileScreenshotTransport(
     private val goldenDirectory: String,
