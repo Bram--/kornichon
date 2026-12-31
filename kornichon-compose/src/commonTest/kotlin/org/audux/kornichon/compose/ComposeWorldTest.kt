@@ -233,6 +233,40 @@ class ComposeWorldTest {
             calls,
         )
     }
+
+    @Test
+    fun composeStepsDslRegistersButAndContextOverloads() {
+        val calls = mutableListOf<String>()
+        val registry = composeSteps {
+            But("a but step") { calls += "but" }
+            But("a but step with {int}") { value: Int -> calls += "but:$value" }
+            GivenWithContext("a given context") { context -> calls += "given:${context.argument}" }
+            WhenWithContext("a when context") { context -> calls += "when:${context.argument}" }
+            ThenWithContext("a then context") { context -> calls += "then:${context.argument}" }
+            AndWithContext("an and context") { context -> calls += "and:${context.argument}" }
+            ButWithContext("a but context") { context -> calls += "but:${context.argument}" }
+        }
+        registry.freeze()
+        val world = ComposeWorld()
+        val inputs =
+            listOf(
+                "a but step",
+                "a but step with 1",
+                "a given context",
+                "a when context",
+                "a then context",
+                "an and context",
+                "a but context",
+            )
+        inputs.forEach { text ->
+            val match = requireNotNull(registry.find(text)) { "No step matched '$text'" }
+            match.first.body(world, match.second, null)
+        }
+        assertEquals(
+            listOf("but", "but:1", "given:null", "when:null", "then:null", "and:null", "but:null"),
+            calls,
+        )
+    }
 }
 
 /** A [ComposeUiTest] that is only used to verify [ComposeWorld] binding. */

@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ExpressionCompilerTest {
     @Test
@@ -110,5 +111,99 @@ class ExpressionCompilerTest {
         assertFailsWith<ExpressionException> {
             ExpressionCompiler.compile("I use {int")
         }
+    }
+
+    @Test
+    fun failsOnUnclosedGroup() {
+        assertFailsWith<ExpressionException> {
+            ExpressionCompiler.compile("I have (unclosed")
+        }
+    }
+
+    @Test
+    fun failsOnMalformedParameter() {
+        assertFailsWith<ExpressionException> {
+            ExpressionCompiler.compile("I have {}")
+        }
+    }
+
+    @Test
+    fun supportsEscapedCharacters() {
+        val compiled = ExpressionCompiler.compile("I have \\{int\\} and a\\/b")
+        assertEquals(emptyList(), compiled.match("I have {int} and a/b"))
+    }
+
+    @Test
+    fun supportsEscapedSlashInsideAlternativeGroup() {
+        val compiled = ExpressionCompiler.compile("I eat (a\\/b/c)")
+        assertEquals(emptyList(), compiled.match("I eat a/b"))
+        assertEquals(emptyList(), compiled.match("I eat c"))
+    }
+
+    @Test
+    fun supportsNestedGroups() {
+        val compiled = ExpressionCompiler.compile("I have (a(b))")
+        assertEquals(emptyList(), compiled.match("I have a(b)"))
+        assertEquals(emptyList(), compiled.match("I have a(b"))
+    }
+
+    @Test
+    fun ignoresNonCapturingGroupsWhenIndexingParameters() {
+        val color = ParameterType("color", "(?:red|green|blue)") { it }
+        val compiled =
+            ExpressionCompiler.compile("I pick {color} and {int}", mapOf("color" to color))
+        assertEquals(listOf("green", 2), compiled.match("I pick green and 2"))
+    }
+
+    @Test
+    fun ignoresLookaroundsWhenIndexingParameters() {
+        val lookahead = ParameterType("lookahead", "(?=a)a") { it }
+        val compiled =
+            ExpressionCompiler.compile(
+                "I pick {lookahead} and {int}",
+                mapOf("lookahead" to lookahead),
+            )
+        assertEquals(listOf("a", 2), compiled.match("I pick a and 2"))
+
+        val negative = ParameterType("negative", "(?!x)a") { it }
+        val negativeCompiled =
+            ExpressionCompiler.compile("I pick {negative} and {int}", mapOf("negative" to negative))
+        assertEquals(listOf("a", 2), negativeCompiled.match("I pick a and 2"))
+    }
+
+    @Test
+    fun countsNamedGroupsAsCapturing() {
+        val color = ParameterType("color", "(?<name>red|green)") { it }
+        val compiled =
+            ExpressionCompiler.compile("I pick {color} and {int}", mapOf("color" to color))
+        assertEquals(listOf("green", 2), compiled.match("I pick green and 2"))
+    }
+
+    @Test
+    fun ignoresParenthesesInCharacterClassesAndEscapes() {
+        val parens = ParameterType("parens", "[()]+") { it }
+        val compiled =
+            ExpressionCompiler.compile("I have {parens} and {int}", mapOf("parens" to parens))
+        assertEquals(listOf("()", 2), compiled.match("I have () and 2"))
+
+        val escaped = ParameterType("escaped", "\\(x\\)") { it }
+        val escapedCompiled =
+            ExpressionCompiler.compile("I have {escaped} and {int}", mapOf("escaped" to escaped))
+        assertEquals(listOf("(x)", 2), escapedCompiled.match("I have (x) and 2"))
+    }
+
+    @Test
+    fun advancesPastMultipleCapturingGroupsInAParameterType() {
+        val pair = ParameterType("pair", "(a)(b)") { it }
+        val compiled = ExpressionCompiler.compile("I have {pair} and {int}", mapOf("pair" to pair))
+        assertEquals(listOf("ab", 2), compiled.match("I have ab and 2"))
+    }
+
+    @Test
+    fun compiledExpressionToStringIncludesSourceAndRegexp() {
+        val compiled = ExpressionCompiler.compile("I have {int} items")
+        val text = compiled.toString()
+        assertTrue(text.contains("I have {int} items"))
+        assertTrue(text.contains(compiled.regexp))
     }
 }

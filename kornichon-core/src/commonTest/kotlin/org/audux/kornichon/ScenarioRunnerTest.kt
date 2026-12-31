@@ -2,6 +2,7 @@ package org.audux.kornichon
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.audux.kornichon.expressions.gherkin.Feature
@@ -215,5 +216,142 @@ class ScenarioRunnerTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun dryRunWithUndefinedStepReportsUndefined() {
+        val runner = ScenarioRunner(steps<World> {}) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"), dryRun = true)
+        val scenario = result.scenarios.single { it.name == "Add one" }
+        assertEquals(ScenarioStatus.UNDEFINED, scenario.status)
+        assertEquals(
+            listOf(StepStatus.UNDEFINED, StepStatus.SKIPPED, StepStatus.SKIPPED),
+            scenario.steps.map { it.status },
+        )
+    }
+
+    @Test
+    fun dryRunDoesNotExecuteStepBodies() {
+        val throwing =
+            steps<World> {
+                Given("I have {int} items") { _: Int -> }
+                When("I add {int}") { _: Int -> error("boom") }
+                Then("I have {int} items") { _: Int -> }
+            }
+        val runner = ScenarioRunner(throwing) { World() }
+        val result = runner.run(feature, TagFilter.parse("@fast"), dryRun = true)
+        val scenario = result.scenarios.single { it.name == "Add one" }
+        assertEquals(ScenarioStatus.PASSED, scenario.status)
+        assertTrue(scenario.steps.all { it.status == StepStatus.PASSED })
+    }
+
+    @Test
+    fun runsRuleOutlineWithBackground() {
+        val ruleFeature =
+            GherkinParser.parse(
+                """
+                Feature: Rules
+                  Rule: Adding
+                    Background:
+                      Given I have 0 items
+                    Scenario Outline: Add <amount>
+                      When I add <amount>
+                      Then I have <amount> items
+                      Examples:
+                        | amount |
+                        | 1      |
+                        | 2      |
+                """
+                    .trimIndent(),
+            )
+        val result = ScenarioRunner(registry()) { World() }.run(ruleFeature)
+        assertEquals(listOf("Add 1 [1]", "Add 2 [2]"), result.scenarios.map { it.name })
+        assertTrue(result.scenarios.all { it.ruleName == "Adding" })
+        assertEquals(
+            listOf("I have 0 items", "I add 1", "I have 1 items"),
+            result.scenarios[0].steps.map { it.text },
+        )
+    }
+
+    @Test
+    fun streamsRuleStartEvent() {
+        val ruleFeature =
+            GherkinParser.parse(
+                """
+                Feature: Rules
+                  Rule: Adding
+                    Scenario: One
+                      Given I have 0 items
+                """
+                    .trimIndent(),
+            )
+        val events = mutableListOf<String>()
+        val reporter =
+            object : StreamingReporter {
+                override fun report(feature: Feature, results: List<ScenarioResult>) = Unit
+
+                override fun onRuleStart(rule: org.audux.kornichon.expressions.gherkin.Rule) {
+                    events += "rule:${rule.name}"
+                }
+            }
+        ScenarioRunner(registry()) { World() }.run(ruleFeature, reporter = reporter)
+        assertEquals(listOf("rule:Adding"), events)
+    }
+
+    @Test
+    fun streamsSkippedScenarioEvents() {
+        val events = mutableListOf<String>()
+        val reporter =
+            object : StreamingReporter {
+                override fun report(feature: Feature, results: List<ScenarioResult>) = Unit
+
+                override fun onScenarioStart(scenario: Scenario) {
+                    events += "scenario:${scenario.name}"
+                }
+
+                override fun onStepResult(step: StepResult) {
+                    events += "step:${step.text}:${step.status}"
+                }
+            }
+        ScenarioRunner(registry()) { World() }
+            .run(
+                feature,
+                TagFilter.parse("@fast"),
+                reporter = reporter,
+            )
+        assertTrue(events.contains("scenario:Add two"))
+        assertTrue(events.contains("step:I have 0 items:SKIPPED"))
+    }
+
+    @Test
+    fun fromStepsWithEmptyStepsIsPassed() {
+        assertEquals(ScenarioStatus.PASSED, ScenarioResult.fromSteps("Empty", emptyList()).status)
+    }
+
+    @Test
+    fun fromStepsWithMixedSkippedAndPassedIsPassed() {
+        val steps =
+            listOf(
+                StepResult(StepKeyword.GIVEN, "I have 0 items", StepStatus.SKIPPED),
+                StepResult(StepKeyword.WHEN, "I add 1", StepStatus.PASSED),
+            )
+        assertEquals(ScenarioStatus.PASSED, ScenarioResult.fromSteps("Mixed", steps).status)
+    }
+
+    @Test
+    fun featureResultIsNotPassedWhenScenarioIsUndefined() {
+        val result =
+            FeatureResult(
+                "Counting",
+                listOf(
+                    ScenarioResult.fromSteps(
+                        "Missing",
+                        listOf(
+                            StepResult(StepKeyword.GIVEN, "I have 0 items", StepStatus.UNDEFINED),
+                        ),
+                    ),
+                ),
+            )
+        assertFalse(result.passed)
     }
 }

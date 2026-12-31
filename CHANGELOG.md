@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `kornichon-intellij`: the step scanner now indexes `*WithContext` declarations, and the index
   resolves custom `parameterType(...)` declarations so steps using them are not flagged as
   unresolved.
+- `kornichon-intellij`: the annotator now reports the "No matching step declaration" warning for
+  unresolved steps. Previously the warning was skipped because the annotator returned early for
+  the composite step element.
 
 ### Changed
 

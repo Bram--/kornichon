@@ -141,4 +141,48 @@ class GenerateFeatureSourcesTest {
 
         assertTrue(code.contains("val _123: String ="))
     }
+
+    @Test
+    fun escapesControlCharactersAndLineSeparators() {
+        val text = "Feature: Control\u0001\u007F\u2028\u2029"
+        val code = generate(mapOf("control.feature" to text))
+
+        assertTrue(code.contains("\\u0001"))
+        assertTrue(code.contains("\\u007f"))
+        assertTrue(code.contains("\\u2028"))
+        assertTrue(code.contains("\\u2029"))
+    }
+
+    @Test
+    fun escapesCarriageReturnAndTab() {
+        val code = generate(mapOf("tabs.feature" to "Feature: A\r\tB"))
+
+        assertTrue(code.contains("\\r"))
+        assertTrue(code.contains("\\t"))
+    }
+
+    @Test
+    fun rejectsFilesThatCannotProduceAConstantName() {
+        val error =
+            assertThrows(IllegalArgumentException::class.java) {
+                generate(mapOf("---.feature" to "Feature: Empty"))
+            }
+
+        assertTrue(error.message.orEmpty().contains("Cannot derive a Kotlin name"))
+    }
+
+    @Test
+    fun keepsExactlyMaxLiteralCharsInOneLiteral() {
+        val code = generate(mapOf("exact.feature" to "x".repeat(8_000)))
+
+        assertTrue(code.contains("val Exact: String = \""))
+        assertFalse(code.contains("buildString"))
+    }
+
+    @Test
+    fun splitsWhenExceedingMaxLiteralChars() {
+        val code = generate(mapOf("over.feature" to "x".repeat(8_001)))
+
+        assertTrue(code.contains("val Over: String = buildString {"))
+    }
 }

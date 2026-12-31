@@ -2,6 +2,7 @@ package org.audux.kornichon
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -71,5 +72,54 @@ class StepRegistryTest {
         assertEquals("I have {word} items", matches[1].first.expression)
         // find() keeps first-match-wins semantics.
         assertEquals("I have {int} items", registry.find("I have 3 items")?.first?.expression)
+    }
+
+    @Test
+    fun rejectsRegistrationAfterFreeze() {
+        val registry = steps<World> { Given("I have {int} items") { _: Int -> } }
+        registry.freeze()
+        assertFailsWith<IllegalStateException> {
+            registry.add("I add {int}") { _, _, _ -> }
+        }
+        assertFailsWith<IllegalStateException> {
+            registry.parameterType("hex", "[0-9a-f]+") { it }
+        }
+    }
+
+    @Test
+    fun rejectsMatchingBeforeFreeze() {
+        val registry = steps<World> { Given("I have {int} items") { _: Int -> } }
+        assertFailsWith<IllegalStateException> { registry.find("I have 3 items") }
+        assertFailsWith<IllegalStateException> { registry.findAll("I have 3 items") }
+    }
+
+    @Test
+    fun freezeIsIdempotent() {
+        val registry = steps<World> { Given("I have {int} items") { _: Int -> } }
+        registry.freeze()
+        registry.freeze()
+        assertNotNull(registry.find("I have 3 items"))
+    }
+
+    @Test
+    fun definitionsReturnsRegistrationOrder() {
+        val registry =
+            steps<World> {
+                Given("I have {int} items") { _: Int -> }
+                When("I add {int}") { _: Int -> }
+            }
+        assertEquals(
+            listOf("I have {int} items", "I add {int}"),
+            registry.definitions().map { it.expression },
+        )
+    }
+
+    @Test
+    fun parameterTypesReturnsRegisteredTypes() {
+        val registry =
+            steps<World> {
+                parameterType("hex", "[0-9a-f]+") { it.toInt(16) }
+            }
+        assertEquals(setOf("hex"), registry.parameterTypes().keys)
     }
 }

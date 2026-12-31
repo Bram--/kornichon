@@ -62,4 +62,11 @@ class GenerateScreenshotConfigTest {
         assertTrue(code.startsWith("package com.example.screenshots\n"))
         assertTrue(code.contains("internal object MyScreenshots {"))
     }
+
+    @Test
+    fun escapesNewlinesAndTabs() {
+        val code = generate(goldenDirectory = "/tmp/a\nb\tc")
+        assertTrue(code.contains("\\n"))
+        assertTrue(code.contains("\\t"))
+    }
 }

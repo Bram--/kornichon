@@ -1,5 +1,6 @@
 package org.audux.kornichon.intellij.index
 
+import com.intellij.testFramework.LightVirtualFile
 import org.audux.kornichon.expressions.ExpressionCompiler
 import org.audux.kornichon.expressions.ParameterType
 import org.junit.Assert.assertEquals
@@ -145,5 +146,47 @@ class StepExpressionMatchingTest {
         assertFalse(
             index.matches("I sign in as {user}", "I sign in as not-an-email", parameterTypes),
         )
+    }
+
+    @Test
+    fun `extracts triple-quoted parameter type regexps`() {
+        val source = "parameterType(\"user\", \"\"\"[a-z]+@example\\.com\"\"\") { it }"
+        assertEquals(
+            listOf(ParameterTypeScanner.Match("user", "[a-z]+@example\\.com")),
+            ParameterTypeScanner.findAll(source),
+        )
+    }
+
+    @Test
+    fun `unescapes parameter type regexp literals`() {
+        val source =
+            """
+            parameterType("x", "a\nb\rc\td\\e\"f\'g\${'$'}h\q") { it }
+            """
+                .trimIndent()
+        assertEquals(
+            listOf(ParameterTypeScanner.Match("x", "a\nb\rc\td\\e\"f'g\$h\\q")),
+            ParameterTypeScanner.findAll(source),
+        )
+    }
+
+    @Test
+    fun `ignores blank parameter type regexps`() {
+        val source =
+            """
+            parameterType("empty", "") { it }
+            parameterType("spaces", "   ") { it }
+            """
+                .trimIndent()
+        assertTrue(ParameterTypeScanner.findAll(source).isEmpty())
+    }
+
+    @Test
+    fun `index input filter accepts Kotlin and Java sources`() {
+        val filter = StepDeclarationIndex().inputFilter
+        assertTrue(filter.acceptInput(LightVirtualFile("Steps.kt", "")))
+        assertTrue(filter.acceptInput(LightVirtualFile("build.gradle.kts", "")))
+        assertTrue(filter.acceptInput(LightVirtualFile("Steps.java", "")))
+        assertFalse(filter.acceptInput(LightVirtualFile("notes.txt", "")))
     }
 }

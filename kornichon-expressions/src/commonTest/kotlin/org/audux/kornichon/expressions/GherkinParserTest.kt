@@ -468,4 +468,236 @@ class GherkinParserTest {
             )
         }
     }
+
+    @Test
+    fun ignoresComments() {
+        val source =
+            """
+            # leading comment
+            Feature: Comments
+              # inside feature
+              Scenario: One
+                # before step
+                Given I have 0 items
+            """
+                .trimIndent()
+        val parsed = GherkinParser.parse(source)
+        assertEquals("Comments", parsed.name)
+        assertEquals(1, parsed.scenarios.single().steps.size)
+    }
+
+    @Test
+    fun parsesMultipleTagsOnOneLine() {
+        val source =
+            """
+            @smoke @fast
+            Feature: Tags
+              Scenario: One
+                Given I have 0 items
+            """
+                .trimIndent()
+        assertEquals(listOf("smoke", "fast"), GherkinParser.parse(source).tags)
+    }
+
+    @Test
+    fun failsOnInvalidTagLine() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                """
+                Feature: A
+                  @
+                  Scenario: S
+                    Given I have 0 items
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
+    @Test
+    fun failsOnDuplicateRuleBackground() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                """
+                Feature: A
+                  Rule: R
+                    Background:
+                      Given I have 0 items
+                    Background:
+                      Given I have 1 items
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
+    @Test
+    fun failsOnRuleBackgroundAfterScenario() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                """
+                Feature: A
+                  Rule: R
+                    Scenario: S
+                      Given I have 0 items
+                    Background:
+                      Given I have 1 items
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
+    @Test
+    fun failsOnExamplesWithoutTable() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                """
+                Feature: A
+                  Scenario Outline: O
+                    Given I have <n> items
+                    Examples:
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
+    @Test
+    fun failsOnSecondArgumentOnAStep() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                "Feature: A\n" +
+                    "  Scenario: S\n" +
+                    "    Given I have a doc string\n" +
+                    "      \"\"\"\n" +
+                    "      one\n" +
+                    "      \"\"\"\n" +
+                    "      \"\"\"\n" +
+                    "      two\n" +
+                    "      \"\"\"\n",
+            )
+        }
+    }
+
+    @Test
+    fun failsOnDataTableAfterDocString() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                "Feature: A\n" +
+                    "  Scenario: S\n" +
+                    "    Given I have a doc string\n" +
+                    "      \"\"\"\n" +
+                    "      one\n" +
+                    "      \"\"\"\n" +
+                    "      | a | b |\n",
+            )
+        }
+    }
+
+    @Test
+    fun failsOnDocStringWithoutStepContainer() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                "Feature: A\n" +
+                    "  Scenario Outline: O\n" +
+                    "    Given I have <n> items\n" +
+                    "    Examples:\n" +
+                    "      | n |\n" +
+                    "      | 1 |\n" +
+                    "      \"\"\"\n" +
+                    "      content\n" +
+                    "      \"\"\"\n",
+            )
+        }
+    }
+
+    @Test
+    fun failsOnDataTableWithoutStepContainer() {
+        assertFailsWith<GherkinParseException> {
+            GherkinParser.parse(
+                """
+                Feature: A
+                  | a | b |
+                """
+                    .trimIndent(),
+            )
+        }
+    }
+
+    @Test
+    fun parsesExamplesAndOutlineDescriptions() {
+        val source =
+            """
+            Feature: Descriptions
+              Scenario Outline: O
+                Outline description.
+                Given I have <n> items
+                Examples:
+                  Examples description.
+                  | n |
+                  | 1 |
+            """
+                .trimIndent()
+        val outline = GherkinParser.parse(source).outlines.single()
+        assertEquals("Outline description.", outline.description)
+        assertEquals("Examples description.", outline.examples.single().description)
+    }
+
+    @Test
+    fun parsesTableRowWithoutTrailingPipe() {
+        val source =
+            """
+            Feature: Tables
+              Scenario: Table
+                Given I have a table
+                  | a | b
+            """
+                .trimIndent()
+        val table =
+            assertNotNull(
+                GherkinParser.parse(source).scenarios.single().steps.single().argument
+                    as? DataTable,
+            )
+        assertEquals(listOf("a", "b"), table.rows.single())
+    }
+
+    @Test
+    fun keepsUnknownTableEscapes() {
+        val source =
+            """
+            Feature: Tables
+              Scenario: Table
+                Given I have a table
+                  | a\q |
+            """
+                .trimIndent()
+        val table =
+            assertNotNull(
+                GherkinParser.parse(source).scenarios.single().steps.single().argument
+                    as? DataTable,
+            )
+        assertEquals(listOf("a\\q"), table.rows.single())
+    }
+
+    @Test
+    fun parsesStarStepWithNoText() {
+        val source =
+            """
+            Feature: Star
+              Scenario: S
+                *
+            """
+                .trimIndent()
+        val step = GherkinParser.parse(source).scenarios.single().steps.single()
+        assertEquals(StepKeyword.STAR, step.keyword)
+        assertEquals("", step.text)
+    }
+
+    @Test
+    fun emptyDataTableHasEmptyHeaderAndBody() {
+        val table = DataTable(emptyList())
+        assertTrue(table.header.isEmpty())
+        assertTrue(table.body.isEmpty())
+    }
 }

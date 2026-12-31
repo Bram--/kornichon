@@ -4,8 +4,10 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.audux.kornichon.intellij.index.StepDeclaration
 import org.audux.kornichon.intellij.index.stepDeclarationIndex
 import org.audux.kornichon.intellij.psi.KornichonStep
+import org.audux.kornichon.intellij.psi.enclosingStep
 
 /**
  * Reproduces "Cannot find declaration to go to" for an indented step.
@@ -135,5 +137,117 @@ class StepReferenceResolutionTest : BasePlatformTestCase() {
             "expected the original-cased expression, got $expressions",
             expressions.contains("I have {int} items"),
         )
+    }
+
+    fun `test completion variants include declared expressions`() {
+        myFixture.addFileToProject(
+            "Steps.kt",
+            """
+            package sample
+
+            val steps = steps<World> {
+                Given("I have {int} items") { }
+            }
+            """
+                .trimIndent(),
+        )
+        val feature =
+            myFixture.configureByText(
+                "items.feature",
+                """
+                Feature: Items
+
+                  Scenario: Count
+                    Given I have 3 items
+                """
+                    .trimIndent(),
+            )
+        val step = PsiTreeUtil.findChildOfType(feature, KornichonStep::class.java)
+        assertNotNull("expected a KornichonStep in the feature file", step)
+        val start = step!!.stepTextOffset - step.textOffset
+        val reference =
+            StepReference(step, TextRange(start, start + step.stepText.length), step.stepText)
+        val variants = reference.variants.map { it.toString() }
+        assertTrue(
+            "expected the declared expression, got $variants",
+            variants.contains("I have {int} items"),
+        )
+    }
+
+    fun `test unresolved step has no resolve targets`() {
+        myFixture.addFileToProject(
+            "Steps.kt",
+            """
+            package sample
+
+            val steps = steps<World> {
+                Given("I have {int} items") { }
+            }
+            """
+                .trimIndent(),
+        )
+        val feature =
+            myFixture.configureByText(
+                "items.feature",
+                """
+                Feature: Items
+
+                  Scenario: Count
+                    Given I have many items
+                """
+                    .trimIndent(),
+            )
+        val step = PsiTreeUtil.findChildOfType(feature, KornichonStep::class.java)
+        assertNotNull("expected a KornichonStep in the feature file", step)
+        val start = step!!.stepTextOffset - step.textOffset
+        val reference =
+            StepReference(step, TextRange(start, start + step.stepText.length), step.stepText)
+        assertTrue(reference.multiResolve(false).isEmpty())
+    }
+
+    fun `test enclosing step is found from a child element`() {
+        val feature =
+            myFixture.configureByText(
+                "login.feature",
+                """
+                Feature: Signing in
+
+                  Scenario: Sign in
+                    And I submit the form
+                """
+                    .trimIndent(),
+            )
+        val step = PsiTreeUtil.findChildOfType(feature, KornichonStep::class.java)
+        assertNotNull("expected a KornichonStep in the feature file", step)
+        val child = step!!.firstChild
+        assertNotNull("expected a child element", child)
+        assertSame(step, child.enclosingStep)
+    }
+
+    fun `test scans custom parameter types from project sources`() {
+        myFixture.addFileToProject(
+            "Steps.kt",
+            """
+            package sample
+
+            val steps = steps<World> {
+                parameterType("user", "[a-z]+@example\\.com") { it }
+            }
+            """
+                .trimIndent(),
+        )
+        val types = stepDeclarationIndex.parameterTypes(project)
+        assertTrue("expected the user parameter type, got ${types.keys}", types.containsKey("user"))
+        assertEquals("[a-z]+@example\\.com", types.getValue("user").regexp)
+    }
+
+    fun `test declaration falls back to the file when offset is out of range`() {
+        val file =
+            myFixture.configureByText(
+                "Steps.kt",
+                "val steps = steps<World> { Given(\"x\") { } }",
+            )
+        val declaration = StepDeclaration.from(file, "x", 10_000)
+        assertSame(file, declaration.element)
     }
 }

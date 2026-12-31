@@ -44,4 +44,11 @@ class GenerateKarmaScreenshotConfigTest {
         val js = generate(goldenDirectory = "/tmp/a\"b\\c")
         assertTrue(js.contains("const goldenRoot = \"/tmp/a\\\"b\\\\c\";"))
     }
+
+    @Test
+    fun escapesNewlinesAndTabs() {
+        val js = generate(goldenDirectory = "/tmp/a\nb\tc")
+        assertTrue(js.contains("\\n"))
+        assertTrue(js.contains("\\t"))
+    }
 }

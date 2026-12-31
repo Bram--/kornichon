@@ -145,4 +145,57 @@ class KornichonLexerTest {
         }
         assertEquals(source.length, covered)
     }
+
+    @Test
+    fun `classifies background and examples keywords`() {
+        assertEquals(
+            KornichonTokenTypes.BACKGROUND_KEYWORD,
+            tokenize("Background:").first().first,
+        )
+        assertEquals(KornichonTokenTypes.EXAMPLES_KEYWORD, tokenize("Examples:").first().first)
+        assertEquals(KornichonTokenTypes.EXAMPLES_KEYWORD, tokenize("Scenarios:").first().first)
+    }
+
+    @Test
+    fun `classifies scenario template keyword`() {
+        assertEquals(
+            KornichonTokenTypes.SCENARIO_OUTLINE_KEYWORD,
+            tokenize("Scenario Template: outline").first().first,
+        )
+    }
+
+    @Test
+    fun `matches keywords case-insensitively`() {
+        assertEquals(KornichonTokenTypes.FEATURE_KEYWORD, tokenize("feature: Sample").first().first)
+        assertEquals(KornichonTokenTypes.STEP_KEYWORD, tokenize("given something").first().first)
+    }
+
+    @Test
+    fun `closes a doc string with trailing whitespace`() {
+        val source = "Given a doc string\n  \"\"\"\n  hello\n  \"\"\"  \n"
+        val docTokens = tokenize(source).filter { it.first == KornichonTokenTypes.DOC_STRING }
+        assertEquals(3, docTokens.size)
+    }
+
+    @Test
+    fun `reports zero state`() {
+        val lexer = KornichonLexer()
+        lexer.start("Feature: Sample")
+        assertEquals(0, lexer.state)
+    }
+
+    @Test
+    fun `lexes from a non-zero start offset`() {
+        val source = "xxFeature: Sample"
+        val lexer = KornichonLexer()
+        lexer.start(source, 2, source.length, 0)
+        val tokens = mutableListOf<Pair<IElementType, String>>()
+        while (lexer.tokenType != null) {
+            val type = lexer.tokenType ?: break
+            tokens += type to source.substring(lexer.tokenStart, lexer.tokenEnd)
+            lexer.advance()
+        }
+        assertEquals(KornichonTokenTypes.FEATURE_KEYWORD, tokens.first().first)
+        assertEquals("Feature:", tokens.first().second)
+    }
 }

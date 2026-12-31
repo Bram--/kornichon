@@ -70,4 +70,49 @@ class SnippetAndSanitiserTest {
         assertEquals("a b c", TestNameSanitiser.sanitise("a/b\\c"))
         assertEquals("unnamed scenario", TestNameSanitiser.sanitise("   "))
     }
+
+    @Test
+    fun generatesStarKeywordSnippet() {
+        val snippet =
+            SnippetGenerator.generate(
+                listOf(Step(StepKeyword.STAR, "I have 1 item", 1)),
+            )
+        assertTrue(snippet.contains("*(\"I have {int} item\") { arg0: Int -> }"))
+    }
+
+    @Test
+    fun generatesFloatParameterForDecimals() {
+        val snippet =
+            SnippetGenerator.generate(
+                listOf(Step(StepKeyword.GIVEN, "the price is 3.5", 1)),
+            )
+        assertTrue(snippet.contains("Given(\"the price is {float}\") { arg0: Double -> }"))
+    }
+
+    @Test
+    fun generatesIntParameterForNegativeNumbers() {
+        val snippet =
+            SnippetGenerator.generate(
+                listOf(Step(StepKeyword.GIVEN, "I have -3 items", 1)),
+            )
+        assertTrue(snippet.contains("Given(\"I have {int} items\") { arg0: Int -> }"))
+    }
+
+    @Test
+    fun handlesEscapedQuotesInsideStrings() {
+        val snippet =
+            SnippetGenerator.generate(
+                listOf(Step(StepKeyword.GIVEN, "I say \"a \\\"b\\\" c\"", 1)),
+            )
+        assertTrue(snippet.contains("Given(\"I say {string}\") { arg0: String -> }"))
+    }
+
+    @Test
+    fun escapesControlCharactersInKotlinStringLiteral() {
+        val snippet =
+            SnippetGenerator.generate(
+                listOf(Step(StepKeyword.GIVEN, "line1\nline2\tend", 1)),
+            )
+        assertTrue(snippet.contains("line1\\nline2\\tend"))
+    }
 }

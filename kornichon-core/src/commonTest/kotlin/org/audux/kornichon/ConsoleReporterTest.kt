@@ -3,7 +3,10 @@ package org.audux.kornichon
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.audux.kornichon.expressions.gherkin.DataTable
+import org.audux.kornichon.expressions.gherkin.DocString
 import org.audux.kornichon.expressions.gherkin.GherkinParser
+import org.audux.kornichon.expressions.gherkin.Rule
 import org.audux.kornichon.expressions.gherkin.StepKeyword
 
 class ConsoleReporterTest {
@@ -235,5 +238,114 @@ class ConsoleReporterTest {
             )
 
         ConsoleReporter(color = false).report(feature, listOf(result))
+    }
+
+    @Test
+    fun printsRuleHeaderWhenStreaming() {
+        val lines = mutableListOf<String>()
+        val reporter = ConsoleReporter(color = false) { line -> lines += line }
+        reporter.onRuleStart(Rule(name = "Adding"))
+        assertEquals(listOf("", "  Rule: Adding"), lines)
+    }
+
+    @Test
+    fun printsDocStringMediaType() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Add one",
+                listOf(
+                    StepResult(
+                        StepKeyword.GIVEN,
+                        "I have a doc string",
+                        StepStatus.PASSED,
+                        argument = DocString("hello", mediaType = "json"),
+                    ),
+                ),
+            )
+        val lines = render(feature, listOf(result))
+        assertTrue(lines.contains("      \"\"\"json"))
+        assertTrue(lines.contains("      hello"))
+    }
+
+    @Test
+    fun printsErrorWithoutMessageUsingToString() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Add one",
+                listOf(
+                    StepResult(
+                        StepKeyword.WHEN,
+                        "I add 1",
+                        StepStatus.FAILED,
+                        IllegalStateException(),
+                    ),
+                ),
+            )
+        val lines = render(feature, listOf(result))
+        assertTrue(lines.any { it.contains("IllegalStateException") })
+    }
+
+    @Test
+    fun printsMultiLineErrorMessages() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Add one",
+                listOf(
+                    StepResult(
+                        StepKeyword.WHEN,
+                        "I add 1",
+                        StepStatus.FAILED,
+                        IllegalStateException("first\nsecond"),
+                    ),
+                ),
+            )
+        val lines = render(feature, listOf(result))
+        assertTrue(lines.contains("      first"))
+        assertTrue(lines.contains("      second"))
+    }
+
+    @Test
+    fun usesRedSummaryWhenScenarioIsUndefined() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Missing",
+                listOf(StepResult(StepKeyword.GIVEN, "I have 0 items", StepStatus.UNDEFINED)),
+            )
+        val lines = render(feature, listOf(result), color = true)
+        assertTrue(lines.any { it.contains("\u001B[31m") && it.contains("1 scenario") })
+    }
+
+    @Test
+    fun printsStarAndButStepLabels() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Labels",
+                listOf(
+                    StepResult(StepKeyword.STAR, "I have 0 items", StepStatus.PASSED),
+                    StepResult(StepKeyword.BUT, "I have 1 items", StepStatus.PASSED),
+                ),
+            )
+        val lines = render(feature, listOf(result))
+        assertTrue(lines.contains("    ✔ * I have 0 items"))
+        assertTrue(lines.contains("    ✔ But I have 1 items"))
+    }
+
+    @Test
+    fun printsDataTableRows() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Table",
+                listOf(
+                    StepResult(
+                        StepKeyword.GIVEN,
+                        "I have a table",
+                        StepStatus.PASSED,
+                        argument = DataTable(listOf(listOf("a", "b"), listOf("1", "2"))),
+                    ),
+                ),
+            )
+        val lines = render(feature, listOf(result))
+        assertTrue(lines.contains("      | a | b |"))
+        assertTrue(lines.contains("      | 1 | 2 |"))
     }
 }

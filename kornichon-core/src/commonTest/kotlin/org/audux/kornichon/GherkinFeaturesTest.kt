@@ -7,6 +7,8 @@ import kotlin.test.assertTrue
 import org.audux.kornichon.expressions.gherkin.DataTable
 import org.audux.kornichon.expressions.gherkin.DocString
 import org.audux.kornichon.expressions.gherkin.GherkinParser
+import org.audux.kornichon.expressions.gherkin.ScenarioOutline
+import org.audux.kornichon.expressions.gherkin.Step
 import org.audux.kornichon.expressions.gherkin.StepKeyword
 
 class GherkinFeaturesTest {
@@ -285,5 +287,22 @@ class GherkinFeaturesTest {
         assertTrue(lines.contains("      hello"))
         assertTrue(lines.contains("      | a | b |"))
         assertTrue(lines.contains("      | 1 | 2 |"))
+    }
+
+    @Test
+    fun substitutePlaceholdersHandlesEmptyValuesAndUnclosedTokens() {
+        assertEquals("plain text", substitutePlaceholders("plain text", emptyMap()))
+        assertEquals("a < b", substitutePlaceholders("a < b", mapOf("a" to "1")))
+        assertEquals("<>", substitutePlaceholders("<>", mapOf("a" to "1")))
+    }
+
+    @Test
+    fun outlineWithoutExamplesExpandsToNothing() {
+        val outline =
+            ScenarioOutline(
+                name = "Add",
+                steps = listOf(Step(StepKeyword.WHEN, "I add <amount>", 1)),
+            )
+        assertTrue(outline.expand().isEmpty())
     }
 }

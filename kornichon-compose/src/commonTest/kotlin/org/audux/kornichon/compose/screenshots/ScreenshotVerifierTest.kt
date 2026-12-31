@@ -84,4 +84,39 @@ class ScreenshotVerifierTest : ComposeTestBase() {
         verifier.recordFailure("Signing in", bytes)
         assertContentEquals(bytes, transport.outputs["failures/test/signing-in.png"])
     }
+
+    @Test
+    fun dimensionMismatchReportsDimensions() = runTest {
+        val transport = InMemoryTransport()
+        transport.files["test/signing-in.png"] =
+            encodePng(ScreenshotImage(1, 1, intArrayOf(0xFF000000.toInt())))
+        val verifier = ScreenshotVerifier(config(transport))
+        val actual = encodePng(ScreenshotImage(2, 1, intArrayOf(0, 0)))
+        val error = assertFailsWith<AssertionError> { verifier.verify("Signing in", actual) }
+        assertTrue(error.message.orEmpty().contains("dimensions differ"))
+    }
+
+    @Test
+    fun mismatchMessageFormatsPixelRatioAsPercent() = runTest {
+        val transport = InMemoryTransport()
+        transport.files["test/signing-in.png"] =
+            encodePng(
+                ScreenshotImage(
+                    3,
+                    1,
+                    intArrayOf(0xFF000000.toInt(), 0xFF000000.toInt(), 0xFF000000.toInt()),
+                ),
+            )
+        val verifier = ScreenshotVerifier(config(transport))
+        val actual =
+            encodePng(
+                ScreenshotImage(
+                    3,
+                    1,
+                    intArrayOf(0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0xFF000000.toInt()),
+                ),
+            )
+        val error = assertFailsWith<AssertionError> { verifier.verify("Signing in", actual) }
+        assertTrue(error.message.orEmpty().contains("33.3%"))
+    }
 }

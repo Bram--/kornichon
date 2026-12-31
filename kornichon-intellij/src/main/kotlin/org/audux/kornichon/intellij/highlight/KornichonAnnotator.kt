@@ -18,6 +18,9 @@ import org.audux.kornichon.intellij.psi.KornichonStep
  */
 public class KornichonAnnotator : Annotator {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        if (element is KornichonStep) {
+            warnIfUnresolved(element, holder)
+        }
         val node = element.node ?: return
         val key = attributeKeyFor(node.elementType) ?: return
         holder
@@ -25,10 +28,6 @@ public class KornichonAnnotator : Annotator {
             .range(element.textRange)
             .textAttributes(key)
             .create()
-
-        if (element is KornichonStep) {
-            warnIfUnresolved(element, holder)
-        }
     }
 
     /**
