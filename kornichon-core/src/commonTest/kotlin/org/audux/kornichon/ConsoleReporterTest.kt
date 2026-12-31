@@ -225,4 +225,15 @@ class ConsoleReporterTest {
             lines,
         )
     }
+
+    @Test
+    fun defaultWriterReportsWithoutThrowing() {
+        val result =
+            ScenarioResult.fromSteps(
+                "Add one",
+                listOf(StepResult(StepKeyword.GIVEN, "I have 0 items", StepStatus.PASSED)),
+            )
+
+        ConsoleReporter(color = false).report(feature, listOf(result))
+    }
 }

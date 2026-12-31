@@ -25,15 +25,16 @@ private const val GRAY = "\u001B[90m"
  * val result = ScenarioRunner(steps) { World() }.run(feature, reporter = ConsoleReporter())
  * ```
  *
- * Gradle captures test standard output by default. Enable `testLogging.showStandardStreams` on the
- * test tasks (or run with `--info`) to see the report in the console.
+ * By default the report is written to the process's real standard output on the JVM and on Android
+ * host tests, so it appears in the console even when Gradle captures `System.out`. On other targets
+ * it uses `println`. Gradle still skips up-to-date test tasks; use `--rerun` to force a run.
  *
  * @param color when `true`, the report uses ANSI escape codes. Disable this for plain-text logs.
- * @param write receives each line of the report; defaults to `println`.
+ * @param write receives each line of the report; defaults to the process's standard output.
  */
 public class ConsoleReporter(
     private val color: Boolean = true,
-    private val write: (String) -> Unit = { line -> println(line) },
+    private val write: (String) -> Unit = defaultConsoleWriter(),
 ) : StreamingReporter {
     /**
      * Prints [result] for [feature].

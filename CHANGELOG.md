@@ -27,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `build`: dependency verification metadata now includes the Linux-only artifacts resolved by CI
+  (`aapt2` for Android device tests, the Bouncy Castle and Guava BOM POMs, and the Groovy BOM POM),
+  and trusts the locally generated IntelliJ Platform test-runtime ivy metadata, so all GitHub
+  Actions jobs pass.
+- `kornichon-core`: `ConsoleReporter` now writes to the process's real standard output on the JVM
+  and on Android host tests, so the report appears in the console even when Gradle captures
+  `System.out` (no `testLogging.showStandardStreams` needed). On Android devices it falls back to
+  `println` (logcat), and on iOS/wasmJs it uses `println`.
 - `build`: `publishToMavenLocal` no longer requires signing credentials. Signing is skipped for
   local publishes, so the build works without GPG keys or a signing key.
 - `kornichon-expressions`: `{string}` and custom parameter types whose regexp contains capturing

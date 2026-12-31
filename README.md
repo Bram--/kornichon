@@ -84,10 +84,10 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             // The engine: expressions, Gherkin parser, step registry and runner.
-            implementation("org.audux.kornichon:kornichon-core:0.2.1")
+            implementation("org.audux.kornichon:kornichon-core:0.2.2")
 
             // Optional: run scenarios as Compose UI tests.
-            implementation("org.audux.kornichon:kornichon-compose:0.2.1")
+            implementation("org.audux.kornichon:kornichon-compose:0.2.2")
         }
     }
 }
@@ -97,7 +97,7 @@ kotlin {
 > If your project has a `jvm()` target, add it to the supported targets' test source sets
 > instead of `commonTest`.
 
-The current release is `0.2.1`; see
+The current release is `0.2.2`; see
 [Maven Central](https://central.sonatype.com/artifact/org.audux.kornichon/kornichon-core) for the
 latest version. In a JVM-only or Android-only project, use `testImplementation` instead.
 
@@ -115,7 +115,7 @@ Kotlin Multiplatform plugin:
 ```kotlin
 plugins {
     kotlin("multiplatform")
-    id("org.audux.kornichon") version "0.2.1"
+    id("org.audux.kornichon") version "0.2.2"
 }
 
 // Optional: the default package is org.audux.kornichon.generated.
@@ -758,8 +758,10 @@ Feature: Signing in
 finishes and the report appears progressively while the test runs. Pass
 `ConsoleReporter(color = false)` when ANSI colours are not wanted (for example in plain CI logs).
 
-Gradle captures test standard output by default. Enable standard streams on the test tasks to see
-the report in the console:
+On the JVM and on Android host tests, `ConsoleReporter` writes to the process's real standard
+output, so the report appears in the console even when Gradle captures `System.out`. On iOS and
+wasmJs it uses `println`, which the test runner prints. If you also want the rest of your tests'
+standard output, enable standard streams on the test tasks:
 
 ```kotlin
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat

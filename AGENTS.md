@@ -217,6 +217,9 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   `publishToMavenLocal` and the sample in `useMavenLocal` mode if those resolve new artifacts).
   The file is generated on macOS, so it also carries the Linux CI artifacts for Node.js, Binaryen,
   the IntelliJ IDE and Kotlin/Native; keep those entries when regenerating. Don't delete the file.
+  The IntelliJ Platform Gradle Plugin generates `ivy-IC-242.20224.300.xml` locally from the IDE
+  distribution, and its artifact order differs between macOS and Linux, so that file is also
+  listed under `<trusted-artifacts>`.
 - **Wasm Yarn lock mismatch** after a Kotlin or npm dependency bump: run the upgrade task above.
   Don't delete `kotlin-js-store/`.
 - **Compose Multiplatform requires a recent compileSdk.** The convention plugin pins the minor API
@@ -230,10 +233,13 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
   `iosTest` and `wasmJsTest`. Add a new `actual` when you add a target. The Android host `actual`
   uses `KornichonRobolectricTestRunner`, which filters Robolectric's SDK 36/37 Java 21 warnings;
   the sample has its own copy because it does not depend on `kornichon-compose`'s test sources.
-- **Console reporter output needs `showStandardStreams`.** Gradle captures test stdout by default.
-  The `kornichon.kmp-library` convention plugin enables `testLogging.showStandardStreams` so
-  `ConsoleReporter` output appears in this repo; consumers must enable it in their own build (see
-  the README). `ConsoleReporter(color = false)` disables ANSI codes for plain CI logs.
+- **`ConsoleReporter` bypasses Gradle's stdout capture on the JVM.** Gradle captures `System.out`
+  by default, so the default writer in `ConsoleOutput.jvm.kt`/`ConsoleOutput.android.kt` writes to
+  the process's real standard output (`FileDescriptor.out`) on the JVM and on Android host tests.
+  On an Android device it falls back to `println` (logcat), and on iOS/wasmJs it uses `println`.
+  The `kornichon.kmp-library` convention plugin still enables `testLogging.showStandardStreams` so
+  other test output appears in this repo. `ConsoleReporter(color = false)` disables ANSI codes for
+  plain CI logs.
 - **`gradlew` sets `NODE_OPTIONS=--no-deprecation`.** Yarn 1.22 (bundled with the Kotlin Gradle
   plugin) uses Node's deprecated `url.parse()`, which prints a deprecation warning on Node 24. The
   wrapper sets `NODE_OPTIONS=--no-deprecation` so the warning does not pollute the build output. If

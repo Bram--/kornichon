@@ -113,8 +113,8 @@ The feature exercises the parser and runner features the sample wants to show:
 
 `LoginFeatureTest` parses `Features.Login`, builds a `ComposeScenarioRunner` with `loginSteps` and a
 `ScreenshotConfig`, and asserts that all five expanded scenarios pass. The `ConsoleReporter` prints
-the Cucumber-style report to the test output; the `kornichon.kmp-library` convention plugin enables
-`showStandardStreams` so it appears in the Gradle console.
+the Cucumber-style report to the process's real standard output on the JVM and Android host tests,
+so it appears in the Gradle console even when Gradle captures `System.out`.
 
 ### The steps
 
