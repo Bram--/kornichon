@@ -89,6 +89,7 @@ Always use the wrapper (`./gradlew`). Prefer module-scoped tasks while iterating
 | Update ABI dumps (intentional API change only) | `./gradlew apiDump` |
 | Build and test the Gradle plugin | `./gradlew -p kornichon-gradle-plugin build` |
 | Publish the Gradle plugin locally | `./gradlew -p kornichon-gradle-plugin publishToMavenLocal` |
+| Publish the Gradle plugin to the Gradle Plugin Portal | `./gradlew -p kornichon-gradle-plugin publishPlugins` |
 | Check formatting | `./gradlew ktfmtCheck` |
 | Format all Kotlin sources | `./gradlew ktfmtFormat` |
 | SonarQube analysis (needs `SONAR_TOKEN`) | `./gradlew sonar` |

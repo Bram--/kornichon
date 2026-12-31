@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the property from the root project and otherwise left the version at the default.
 - CI: GitHub Actions in `ci.yml`, `publish.yml` and `sonar.yml` are pinned to full commit SHAs
   instead of mutable version tags.
+- `kornichon-gradle-plugin`: applies `com.gradle.plugin-publish` and declares the Gradle Plugin
+  Portal metadata (`website`, `vcsUrl`, `tags`) so the plugin can be published with
+  `publishPlugins`.
 - Docs: the README now leads with Gherkin BDD testing for Kotlin Multiplatform, adds an AI-agent
   workflow, a FAQ and a longer set of examples. Publishing, repository layout, formatting and build
   tooling docs moved to `RELEASING.md` and `CONTRIBUTING.md`. Maven POM descriptions now mention

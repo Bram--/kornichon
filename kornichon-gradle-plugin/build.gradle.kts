@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     `kotlin-dsl`
     `maven-publish`
+    alias(libs.plugins.gradle.plugin.publish)
     alias(libs.plugins.ktfmt)
 }
 
@@ -49,6 +50,8 @@ dependencies {
 }
 
 gradlePlugin {
+    website = "https://github.com/audux/kornichon"
+    vcsUrl = "https://github.com/audux/kornichon"
     plugins {
         create("kornichon") {
             id = "org.audux.kornichon"
@@ -56,6 +59,7 @@ gradlePlugin {
             displayName = "Kornichon Gradle plugin"
             description =
                 "Embeds Gherkin .feature files as Kotlin constants for Kotlin Multiplatform tests."
+            tags = listOf("gherkin", "cucumber", "bdd", "kotlin-multiplatform", "testing")
         }
     }
 }
