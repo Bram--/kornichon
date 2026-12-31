@@ -16,6 +16,9 @@ private val rawStdout: BufferedWriter by lazy {
 }
 
 internal actual fun defaultConsoleWriter(): (String) -> Unit =
+    androidConsoleWriter(isAndroidRuntime)
+
+internal fun androidConsoleWriter(isAndroidRuntime: Boolean): (String) -> Unit =
     if (isAndroidRuntime) {
         { line -> println(line) }
     } else {
