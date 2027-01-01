@@ -112,9 +112,10 @@ The feature exercises the parser and runner features the sample wants to show:
 - the `@screenshot` tag on the feature.
 
 `LoginFeatureTest` parses `Features.Login`, builds a `ComposeScenarioRunner` with `loginSteps` and a
-`ScreenshotConfig`, and asserts that all five expanded scenarios pass. The `ConsoleReporter` prints
-the Cucumber-style report to the process's real standard output on the JVM and Android host tests,
-so it appears in the Gradle console even when Gradle captures `System.out`.
+`ScreenshotConfig`, and calls `runOrThrow`, which throws an `AssertionError` listing every failed or
+undefined scenario. The `ConsoleReporter` prints the Cucumber-style report to the process's real
+standard output on the JVM and Android host tests, so it appears in the Gradle console even when
+Gradle captures `System.out`.
 
 ### The steps
 
@@ -141,9 +142,10 @@ so it appears in the Gradle console even when Gradle captures `System.out`.
 The sample has its own copy of `KornichonRobolectricTestRunner` because it does not depend on
 `kornichon-compose`'s test sources. The runner filters Robolectric's SDK 36/37 Java 21 warnings.
 
-`ComposeScenarioRunner.run` returns a `TestResult`. On wasmJs `runComposeUiTest` is asynchronous, so
-the test function must return the `TestResult` and assert inside the `onResults` callback. On JVM
-and Native the callback runs synchronously before `run` returns.
+`ComposeScenarioRunner.runOrThrow` returns a `TestResult`. On wasmJs `runComposeUiTest` is
+asynchronous, so the test function must return the `TestResult`; do not wrap it in `runTest` or
+another `TestResult`-returning function. On JVM and Native the scenarios run synchronously before
+`runOrThrow` returns.
 
 ### Platform notes
 

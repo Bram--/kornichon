@@ -39,3 +39,9 @@ jobs:
             test -f "$BASE/$module/$VERSION/$module-$VERSION-jvm.module" \
               || { echo "Missing $module-jvm"; exit 1; }
           done
+          for module in kornichon-expressions kornichon-core kornichon-compose; do
+            for variant in "-iosarm64" "-iossimulatorarm64" "-wasm-js"; do
+              test -s "$BASE/$module$variant/$VERSION/$module$variant-$VERSION.klib" \
+                || { echo "Missing $module$variant klib"; exit 1; }
+            done
+          done

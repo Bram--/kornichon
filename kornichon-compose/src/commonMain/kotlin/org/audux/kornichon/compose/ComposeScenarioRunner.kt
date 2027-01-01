@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.test.TestResult
+import org.audux.kornichon.FeatureResult
 import org.audux.kornichon.Reporter
 import org.audux.kornichon.ScenarioResult
 import org.audux.kornichon.ScenarioStatus
@@ -76,6 +77,10 @@ public class ComposeScenarioRunner(
      * [runComposeUiTest] returns a `Promise`, so the scenarios run asynchronously: return the
      * [TestResult] from the test function and assert inside [onResults].
      *
+     * Do not wrap this call in `runTest` or another function returning [TestResult]:
+     * `kotlinx-coroutines-test` forbids nesting `TestResult`-returning functions. Return the
+     * [TestResult] from the test function instead.
+     *
      * @param feature the parsed feature.
      * @param tagFilter the tag filter; defaults to [TagFilter.all].
      * @param reporter optional reporter that receives the scenario results. A [StreamingReporter]
@@ -135,6 +140,38 @@ public class ComposeScenarioRunner(
             resolvedTestResult()
         }
     }
+
+    /**
+     * Runs every scenario in [feature] that satisfies [tagFilter] inside a Compose UI test and
+     * throws an [AssertionError] if any scenario is [ScenarioStatus.FAILED] or
+     * [ScenarioStatus.UNDEFINED].
+     *
+     * Scenarios skipped by [tagFilter] do not fail the run, matching [FeatureResult.passed]. The
+     * error message lists every failing scenario with its rule (if any), failing step and error
+     * message.
+     *
+     * On wasmJs [runComposeUiTest] is asynchronous, so return the [TestResult] from the test
+     * function. Do not wrap it in `runTest` or another function returning [TestResult]:
+     * `kotlinx-coroutines-test` forbids nesting `TestResult`-returning functions.
+     *
+     * @param feature the parsed feature.
+     * @param tagFilter the tag filter; defaults to [TagFilter.all].
+     * @param reporter optional reporter that receives the scenario results.
+     * @return a [TestResult] that completes when every scenario has finished.
+     * @throws AssertionError when a scenario fails or is undefined.
+     */
+    public fun runOrThrow(
+        feature: Feature,
+        tagFilter: TagFilter = TagFilter.all,
+        reporter: Reporter? = null,
+    ): TestResult =
+        run(feature, tagFilter, reporter) { results ->
+            val failure = failureMessage(feature, results)
+            if (failure != null) {
+                val cause = results.firstOrNull { it.status == ScenarioStatus.FAILED }?.error
+                throw AssertionError(failure, cause)
+            }
+        }
 
     private fun plan(feature: Feature): List<PlannedScenario> = buildList {
         val featureBackground = feature.background?.steps.orEmpty()
@@ -268,4 +305,48 @@ public class ComposeScenarioRunner(
         world: ComposeWorld,
         onStep: (StepResult) -> Unit = {},
     ): ScenarioResult = executeScenario(scenario, registry, world, onStep = onStep)
+}
+
+/**
+ * Builds the failure message for [runOrThrow], or returns `null` when every scenario passed or was
+ * skipped by a tag filter.
+ */
+internal fun failureMessage(feature: Feature, results: List<ScenarioResult>): String? {
+    val failing = results.filter {
+        it.status == ScenarioStatus.FAILED || it.status == ScenarioStatus.UNDEFINED
+    }
+    if (failing.isEmpty()) return null
+    return buildString {
+        append("Feature '")
+        append(feature.name)
+        append("' failed with ")
+        append(failing.size)
+        append(if (failing.size == 1) " failing scenario:" else " failing scenarios:")
+        failing.forEach { result ->
+            append("\n  - ")
+            if (result.ruleName != null) {
+                append("Rule '")
+                append(result.ruleName)
+                append("' / ")
+            }
+            append("Scenario '")
+            append(result.name)
+            append("' ")
+            append(result.status)
+            append(" at step '")
+            append(result.failingStep ?: "<unknown>")
+            append("'")
+            when (result.status) {
+                ScenarioStatus.FAILED -> {
+                    val message = result.error?.message ?: result.error?.toString()
+                    if (message != null) {
+                        append(": ")
+                        append(message)
+                    }
+                }
+                ScenarioStatus.UNDEFINED -> append(": no step definition matched")
+                else -> Unit
+            }
+        }
+    }
 }

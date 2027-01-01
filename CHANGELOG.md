@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
+- `kornichon-compose`: `ComposeScenarioRunner.runOrThrow` runs a feature and throws an
+  `AssertionError` listing every failed or undefined scenario. It returns a `TestResult` so the
+  same one-liner works on Android host, iOS and wasmJs. Scenarios skipped by a tag filter do not
+  fail the run.
 - `kornichon-compose`: feature-level screenshot capture and golden comparison. Tag a feature with
   `@screenshot` (configurable) and pass a `ScreenshotConfig` to `ComposeScenarioRunner`; the runner
   captures the root of the last executed scenario, compares it with a golden PNG per platform, and
@@ -212,3 +218,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Build: `settings.gradle.kts` reads the Foojay and IntelliJ Platform versions from
   `gradle/libs.versions.toml` through a helper that fails with an actionable message when a key is
   missing, instead of an opaque `NoSuchElementException`.
+
+[Unreleased]: https://github.com/audux/kornichon/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/audux/kornichon/releases/tag/v0.3.0

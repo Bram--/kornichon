@@ -84,10 +84,10 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             // The engine: expressions, Gherkin parser, step registry and runner.
-            implementation("org.audux.kornichon:kornichon-core:0.2.3")
+            implementation("org.audux.kornichon:kornichon-core:0.3.0")
 
             // Optional: run scenarios as Compose UI tests.
-            implementation("org.audux.kornichon:kornichon-compose:0.2.3")
+            implementation("org.audux.kornichon:kornichon-compose:0.3.0")
         }
     }
 }
@@ -97,7 +97,7 @@ kotlin {
 > If your project has a `jvm()` target, add it to the supported targets' test source sets
 > instead of `commonTest`.
 
-The current release is `0.2.3`; see
+The current release is `0.3.0`; see
 [Maven Central](https://central.sonatype.com/artifact/org.audux.kornichon/kornichon-core) for the
 latest version. In a JVM-only or Android-only project, use `testImplementation` instead.
 
@@ -115,7 +115,7 @@ Kotlin Multiplatform plugin:
 ```kotlin
 plugins {
     kotlin("multiplatform")
-    id("org.audux.kornichon") version "0.2.3"
+    id("org.audux.kornichon") version "0.3.0"
 }
 
 // Optional: the default package is org.audux.kornichon.generated.
@@ -426,17 +426,8 @@ val loginSteps = composeSteps {
 ```kotlin
 class LoginFeatureTest : ComposeTestBase() {
     @Test
-    fun runsTheLoginFeature(): TestResult {
-        val feature = GherkinParser.parse(Features.Login)
-        return ComposeScenarioRunner(loginSteps).run(feature) { results ->
-            results.forEach { result ->
-                assertTrue(
-                    result.status == ScenarioStatus.PASSED,
-                    "Scenario '${result.name}' was ${result.status} at step '${result.failingStep}'",
-                )
-            }
-        }
-    }
+    fun runsTheLoginFeature(): TestResult =
+        ComposeScenarioRunner(loginSteps).runOrThrow(GherkinParser.parse(Features.Login))
 }
 ```
 
@@ -459,10 +450,14 @@ Android host tests need `org.robolectric:robolectric` and
 `androidx.compose.ui:ui-test-manifest` on the `androidHostTest` classpath. The sample uses a
 `KornichonRobolectricTestRunner` to filter Robolectric's SDK 36/37 Java 21 warnings.
 
-`ComposeScenarioRunner.run` returns a `TestResult` and delivers the results through the
-`onResults` callback. On Android and iOS the scenarios run synchronously and the callback runs
-before `run` returns. On wasmJs `runComposeUiTest` is asynchronous, so return the `TestResult`
-from the test function and assert inside the callback.
+`ComposeScenarioRunner.runOrThrow` returns a `TestResult` and throws an `AssertionError` listing
+every failed or undefined scenario. Scenarios skipped by a tag filter do not fail the run. Use
+`ComposeScenarioRunner.run` when you need the `List<ScenarioResult>` in an `onResults` callback.
+
+On Android and iOS the scenarios run synchronously before `runOrThrow` returns. On wasmJs
+`runComposeUiTest` is asynchronous, so return the `TestResult` from the test function. Do not wrap
+it in `runTest` or another function returning `TestResult`: `kotlinx-coroutines-test` forbids
+nesting `TestResult`-returning functions.
 
 ### Android Compose UI tests with Robolectric or a device
 
@@ -546,8 +541,9 @@ class WasmOnlyFeatureTest {
 }
 ```
 
-On wasmJs `runComposeUiTest` is asynchronous, so return the `TestResult` from the test function
-and assert inside `onResults`. Run it with:
+On wasmJs `runComposeUiTest` is asynchronous, so return the `TestResult` from the test function.
+Do not wrap it in `runTest`; `kotlinx-coroutines-test` forbids nesting `TestResult`-returning
+functions. Run it with:
 
 ```sh
 ./gradlew :app:wasmJsBrowserTest
@@ -729,12 +725,10 @@ val result = ScenarioRunner(steps) { AppWorld() }.run(
 )
 ```
 
-For Compose tests, pass it to `ComposeScenarioRunner.run`:
+For Compose tests, pass it to `ComposeScenarioRunner.runOrThrow`:
 
 ```kotlin
-return ComposeScenarioRunner(steps).run(feature, reporter = ConsoleReporter()) { results ->
-    check(results.all { it.status == ScenarioStatus.PASSED }) { results }
-}
+return ComposeScenarioRunner(steps).runOrThrow(feature, reporter = ConsoleReporter())
 ```
 
 The report looks like this:

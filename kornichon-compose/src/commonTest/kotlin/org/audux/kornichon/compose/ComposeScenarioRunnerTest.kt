@@ -8,6 +8,9 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.TestResult
 import org.audux.kornichon.Reporter
@@ -319,5 +322,78 @@ class ComposeScenarioRunnerTest : ComposeTestBase() {
             assertEquals(1, results.size)
             assertTrue(transport.files.containsKey("test/greeting.png"))
         }
+    }
+
+    @Test
+    fun runOrThrowPassesWhenAllScenariosPass(): TestResult =
+        ComposeScenarioRunner(greetingRegistry()).runOrThrow(feature)
+
+    @Test
+    fun failureMessageListsFailedAndUndefinedScenarios() {
+        val results =
+            listOf(
+                ScenarioResult(
+                    name = "Show greeting",
+                    status = ScenarioStatus.FAILED,
+                    failingStep = "Then the greeting reads \"Hello\"",
+                    error = AssertionError("expected Hello but was Goodbye"),
+                ),
+                ScenarioResult(
+                    name = "Undefined",
+                    status = ScenarioStatus.UNDEFINED,
+                    failingStep = "Given an unknown step",
+                ),
+                ScenarioResult(name = "Skipped", status = ScenarioStatus.SKIPPED),
+            )
+        val message = failureMessage(feature, results)
+        assertNotNull(message)
+        assertTrue(message.contains("Feature 'Greeting'"))
+        assertTrue(message.contains("failed with 2 failing scenarios"))
+        assertTrue(message.contains("Scenario 'Show greeting' FAILED"))
+        assertTrue(message.contains("expected Hello but was Goodbye"))
+        assertTrue(message.contains("Scenario 'Undefined' UNDEFINED"))
+        assertTrue(message.contains("no step definition matched"))
+        assertFalse(message.contains("Skipped"))
+    }
+
+    @Test
+    fun failureMessageReturnsNullWhenAllScenariosPassOrAreSkipped() {
+        val results =
+            listOf(
+                ScenarioResult(name = "Passed", status = ScenarioStatus.PASSED),
+                ScenarioResult(name = "Skipped", status = ScenarioStatus.SKIPPED),
+            )
+        assertNull(failureMessage(feature, results))
+    }
+
+    @Test
+    fun failureMessageIncludesRuleName() {
+        val results =
+            listOf(
+                ScenarioResult(
+                    name = "Show greeting",
+                    status = ScenarioStatus.FAILED,
+                    failingStep = "Then the greeting reads \"Hello\"",
+                    ruleName = "Greeting",
+                ),
+            )
+        val message = failureMessage(feature, results)
+        assertNotNull(message)
+        assertTrue(message.contains("Rule 'Greeting' / Scenario 'Show greeting'"))
+    }
+
+    @Test
+    fun failureMessageIncludesOutlineExampleName() {
+        val results =
+            listOf(
+                ScenarioResult(
+                    name = "Show Hello [Hello]",
+                    status = ScenarioStatus.UNDEFINED,
+                    failingStep = "Then the greeting reads \"Hello\"",
+                ),
+            )
+        val message = failureMessage(feature, results)
+        assertNotNull(message)
+        assertTrue(message.contains("Scenario 'Show Hello [Hello]' UNDEFINED"))
     }
 }

@@ -53,8 +53,14 @@ final class org.audux.kornichon.compose/ComposeScenarioRunner { // org.audux.kor
     // Targets: [ios]
     final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., org.audux.kornichon/Reporter? = ..., kotlin/Function1<kotlin.collections/List<org.audux.kornichon/ScenarioResult>, kotlin/Unit>) // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;org.audux.kornichon.Reporter?;kotlin.Function1<kotlin.collections.List<org.audux.kornichon.ScenarioResult>,kotlin.Unit>){}[0]
 
+    // Targets: [ios]
+    final fun runOrThrow(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., org.audux.kornichon/Reporter? = ...) // org.audux.kornichon.compose/ComposeScenarioRunner.runOrThrow|runOrThrow(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;org.audux.kornichon.Reporter?){}[0]
+
     // Targets: [wasmJs]
     final fun run(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., org.audux.kornichon/Reporter? = ..., kotlin/Function1<kotlin.collections/List<org.audux.kornichon/ScenarioResult>, kotlin/Unit>): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // org.audux.kornichon.compose/ComposeScenarioRunner.run|run(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;org.audux.kornichon.Reporter?;kotlin.Function1<kotlin.collections.List<org.audux.kornichon.ScenarioResult>,kotlin.Unit>){}[0]
+
+    // Targets: [wasmJs]
+    final fun runOrThrow(org.audux.kornichon.expressions.gherkin/Feature, org.audux.kornichon/TagFilter = ..., org.audux.kornichon/Reporter? = ...): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // org.audux.kornichon.compose/ComposeScenarioRunner.runOrThrow|runOrThrow(org.audux.kornichon.expressions.gherkin.Feature;org.audux.kornichon.TagFilter;org.audux.kornichon.Reporter?){}[0]
 }
 
 final class org.audux.kornichon.compose/ComposeStepsScope { // org.audux.kornichon.compose/ComposeStepsScope|null[0]

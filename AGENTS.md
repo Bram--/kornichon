@@ -163,9 +163,13 @@ If you couldn't run something (no Mac, no device, no Chrome), say so explicitly.
 - **`ComposeScenarioRunner.run` returns a `TestResult`.** On wasmJs `runComposeUiTest` is
   asynchronous, so `run` delivers the results through its `onResults` callback and returns a
   `TestResult` that the test function must return. On JVM and Native the callback runs
-  synchronously before `run` returns. `kornichon-compose` depends on `kotlinx-coroutines-test`
-  1.11.0 so the per-scenario `TestResult`s can be chained on wasmJs; 1.9.0's
-  `JsPromiseInterfaceForTesting.then` returns `Unit` and cannot chain.
+  synchronously before `run` returns. `runOrThrow` is the one-liner variant: it returns the same
+  `TestResult` and throws an `AssertionError` listing every `FAILED` or `UNDEFINED` scenario
+  (tag-filtered `SKIPPED` scenarios do not fail). Do not add a suspend `runAll` that wraps
+  `runComposeUiTest` in `runTest`: `kotlinx-coroutines-test` forbids nesting `TestResult`-returning
+  functions. `kornichon-compose` depends on `kotlinx-coroutines-test` 1.11.0 so the per-scenario
+  `TestResult`s can be chained on wasmJs; 1.9.0's `JsPromiseInterfaceForTesting.then` returns
+  `Unit` and cannot chain.
 - **SonarQube coverage** is produced by JaCoCo reports from the `jacocoJvmTestReport` and
   `jacocoAndroidHostTestReport` tasks. The `sonar` task depends on them, so `./gradlew sonar` runs
   the tests first. `kornichon-intellij` and `samples/**` are excluded from coverage because their
