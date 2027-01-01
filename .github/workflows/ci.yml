@@ -80,4 +80,6 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
+          # Match the device profile the androidDevice golden was generated on (1280x2856).
+          profile: pixel_9_pro
           script: ./gradlew :kornichon-compose:connectedAndroidDeviceTest :samples:login:connectedAndroidDeviceTest

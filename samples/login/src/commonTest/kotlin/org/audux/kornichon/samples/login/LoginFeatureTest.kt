@@ -8,12 +8,17 @@ import org.audux.kornichon.ConsoleReporter
 import org.audux.kornichon.ScenarioStatus
 import org.audux.kornichon.compose.ComposeScenarioRunner
 import org.audux.kornichon.compose.screenshots.ScreenshotConfig
+import org.audux.kornichon.compose.screenshots.screenshotPlatform
 import org.audux.kornichon.expressions.gherkin.GherkinParser
 
 class LoginFeatureTest : SampleComposeTestBase() {
     @Test
     fun runsTheLoginFeature(): TestResult {
         val feature = GherkinParser.parse(Features.Login)
+        // The browser resolves the default font from the host OS, so wasmJs rendering differs
+        // between macOS and Linux. Allow a larger tolerance there; the other platforms render
+        // deterministically.
+        val isWasmJs = screenshotPlatform() == "wasmJs"
         val runner =
             ComposeScenarioRunner(
                 loginSteps,
@@ -25,7 +30,7 @@ class LoginFeatureTest : SampleComposeTestBase() {
                     // Device rendering can differ slightly between runs (for example a fading
                     // button ripple), so allow a small tolerance.
                     maxChannelDelta = 40,
-                    maxDifferentPixelRatio = 0.001,
+                    maxDifferentPixelRatio = if (isWasmJs) 0.05 else 0.001,
                 ),
             )
         return runner.run(feature, reporter = ConsoleReporter()) { results ->
