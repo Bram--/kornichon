@@ -28,9 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `build`: dependency verification metadata now includes the Linux-only artifacts resolved by CI
-  (`aapt2` for Android device tests, the Bouncy Castle and Guava BOM POMs, the Groovy BOM POM and
-  `jackson-base-2.17.0.pom` for the IntelliJ plugin test classpath), and trusts the locally
-  generated IntelliJ Platform test-runtime ivy metadata, so all GitHub Actions jobs pass.
+  (`aapt2` for Android device tests, the Bouncy Castle and Guava BOM POMs, the Groovy BOM POM,
+  `junit-bom-5.13.3.pom` for the Android device test runner and `jackson-base-2.17.0.pom` for the
+  IntelliJ plugin test classpath), and trusts the locally generated IntelliJ Platform test-runtime
+  ivy metadata, so all GitHub Actions jobs pass. The `useMavenLocal` sample step disables
+  dependency verification because the locally published artifacts are built from the same commit
+  and their checksums differ between macOS and Linux.
 - `build`: the Android device CI job now pins the emulator to the `pixel_9_pro` profile so its
   screen resolution matches the committed `androidDevice` golden, and the sample's wasmJs
   screenshot test allows a larger pixel tolerance because the browser resolves the default font

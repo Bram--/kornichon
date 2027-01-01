@@ -29,7 +29,9 @@ jobs:
       - name: Publish to Maven Local
         run: ./gradlew publishToMavenLocal
       - name: Build and test the sample against published artifacts
-        run: ./gradlew -Pkornichon.sample.useMavenLocal=true :samples:login:allTests
+        # The locally published artifacts are built from this commit and their checksums differ
+        # between macOS and Linux, so they cannot be pinned in verification-metadata.xml.
+        run: ./gradlew --dependency-verification=off -Pkornichon.sample.useMavenLocal=true :samples:login:allTests
 
   intellij-plugin:
     name: IntelliJ plugin (JVM)
